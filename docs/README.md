@@ -11,6 +11,7 @@ All product documentation lives in [`docs/product/`](product/).
 | [System Architecture](product/ARCHITECTURE.md) | Stack, monorepo, engine, realtime protocol, security, tests |
 | [Delivery Workflow](product/DELIVERY_WORKFLOW.md) | Branch rules, review loop, roadmap |
 | [Research Summary](product/RESEARCH_SUMMARY.md) | Concept audit, market, UX rules, risks |
+| [Initial Phase Delivery Log](delivery/INITIAL_PHASE_LOG.md) | Proof record for the 19 jobs on `Development/Initial-Phase` |
 
 ## How to read the docs
 
