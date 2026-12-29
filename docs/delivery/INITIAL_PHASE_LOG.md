@@ -14,7 +14,7 @@ merged into `development` until the owner completes review.
 | 2 | `feat(rules-engine-core-004)` | `feat/rules-engine-core-004` | done |
 | 3 | `feat(rules-auctions-trades-005)` | `feat/rules-auctions-trades-005` | done |
 | 4 | `feat(rules-cards-debt-006)` | `feat/rules-cards-debt-006` | done |
-| 5 | `feat(engine-bots-007)` | `feat/engine-bots-007` | pending |
+| 5 | `feat(engine-bots-007)` | `feat/engine-bots-007` | done |
 | 6 | `feat(api-accounts-auth-008)` | `feat/api-accounts-auth-008` | pending |
 | 7 | `feat(api-match-history-009)` | `feat/api-match-history-009` | pending |
 | 8 | `feat(api-room-lifecycle-010)` | `feat/api-room-lifecycle-010` | pending |
@@ -100,6 +100,32 @@ merged into `development` until the owner completes review.
   - `corepack pnpm lint` — passed.
   - `corepack pnpm typecheck` — passed.
   - `corepack pnpm test` — passed (56 tests: 17 new for auctions, trades and expiry).
+- **Result:** passed.
+
+---
+
+## 5 · `feat(engine-bots-007)`
+
+- **Original branch:** `feat/engine-bots-007`
+- **Roadmap:** 7
+- **Changes:**
+  - Add `@dmk/bots` with four policies: Easy, Balanced, Shark and auto-pilot. All policies read
+    a public view only (hidden decks and reversal records removed).
+  - Easy: casual purchases, random bids, occasional builds. Balanced: cash reserve, 80% auction
+    valuation, builds/redeems with reserve, pays bail when rich, accepts profitable trades.
+    Shark: aggressive buying and building, 1.3× valuation for group-completing titles, proposes
+    cash trades for missing group streets, accepts non-losing trades. Auto-pilot: rolls,
+    declines purchases, passes auctions, rejects trades, liquidates debt, ends turn.
+  - Legal guard: validate the preferred command with the engine, then fall back in the rule-17
+    order: end turn → pass auction → decline purchase → pay debt (plus roll / reject trade).
+  - Simulation harness adds bot matches for every level and mixed tables; deterministic replay.
+- **Files:** `packages/bots/**`, `packages/engine/src/{selectors,trade}.ts`,
+  `tooling/simulation/**`, `pnpm-lock.yaml`.
+- **Checks:**
+  - `corepack pnpm lint` — passed.
+  - `corepack pnpm typecheck` — passed.
+  - `corepack pnpm test` — passed (88 tests; 14 new: 12 bot tests plus bot replay and bot sim table tests).
+  - Bot sims: 60 games × 5 tables (easy, balanced, shark, auto-pilot, mixed) — 0 failures.
 - **Result:** passed.
 
 ---

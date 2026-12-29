@@ -4,7 +4,9 @@ import { groupHasBuildings } from "./selectors";
 import { pay, settleDebtIfCleared } from "./settlement";
 import type { GameEvent, GameState, TradeSide } from "./types";
 
-function hasGroupBuildings(state: GameState, titles: readonly number[]): boolean {
+export type TradeStateView = Pick<GameState, "players" | "owners" | "buildings" | "mortgaged">;
+
+function hasGroupBuildings(state: TradeStateView, titles: readonly number[]): boolean {
   for (const tile of titles) {
     const tileDef = TILES[tile];
     if (tileDef?.type === "street" && tileDef.group && groupHasBuildings(state, tileDef.group)) {
@@ -16,7 +18,7 @@ function hasGroupBuildings(state: GameState, titles: readonly number[]): boolean
 
 /** Validate an offer from `proposer` to `recipient`. Pure checks only. */
 export function validateTradeOffer(
-  state: GameState,
+  state: TradeStateView,
   proposer: number,
   recipient: number,
   give: TradeSide,

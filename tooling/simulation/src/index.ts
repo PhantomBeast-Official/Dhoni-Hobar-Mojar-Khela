@@ -1,3 +1,4 @@
+import { chooseLegalBotCommand, type BotLevel } from "@dmk/bots";
 import { LIMITS } from "@dmk/config";
 import { GROUPS, TILES, getTile } from "@dmk/content";
 import {
@@ -338,6 +339,121 @@ export function runSimulation(options: SimulationOptions = {}): SimulationSummar
         seed: gameSeed,
         message: error instanceof Error ? error.message : String(error),
         lastCommands: [],
+      });
+      if (summary.failures.length >= 5) break;
+    }
+  }
+  return summary;
+}
+
+function botActor(state: GameState): number | null {
+  switch (state.phase) {
+    case "roll":
+    case "buy":
+    case "debt":
+    case "act":
+      return state.activeSeat;
+    case "auction": {
+      const auction = state.auction;
+      if (!auction) return null;
+      const eligible = auction.active.filter(
+        (seat) => seat !== auction.leader && !auction.passed.includes(seat),
+      );
+      return eligible[0] ?? null;
+    }
+    case "trade_wait":
+      return state.trade?.waitingSeat ?? null;
+    case "over":
+      return null;
+  }
+}
+
+export interface BotGameSimulation {
+  seed: string;
+  state: GameState;
+  commands: number;
+}
+
+/** Simulate a match where every seat is a bot with the given level. */
+export function simulateBotGame(
+  seed: string,
+  levels: BotLevel[],
+  roundLimit: number | null = LIMITS.defaultRoundLimit,
+  maxCommands = 50_000,
+): BotGameSimulation {
+  if (levels.length < LIMITS.minPlayers || levels.length > LIMITS.maxPlayers) {
+    throw new RangeError("Bot match needs 2..6 seats");
+  }
+  const rng = mulberry32(seedFromString(`${seed}:bots`));
+  let state = createGame({ playerCount: levels.length, seed, roundLimit });
+  let commands = 0;
+  for (let step = 0; step < maxCommands && state.phase !== "over"; step += 1) {
+    const seat = botActor(state);
+    if (seat === null) throw new Error(`No bot actor for phase ${state.phase}`);
+    const level = levels[seat]!;
+    const ctx: ApplyContext = { dice: rollDice(rng), cardDice: rollDice(rng) };
+    const command = chooseLegalBotCommand(state, seat, level, rng, ctx);
+    const result = applyCommand(state, command, ctx);
+    if (!result.ok) {
+      throw new Error(
+        `Bot ${level} command ${command.type} rejected: ${result.code} at version ${state.version}`,
+      );
+    }
+    commands += 1;
+    state = result.state;
+    const violations = checkInvariants(state);
+    if (violations.length > 0) {
+      throw new Error(`Invariant failure: ${violations.join("; ")}`);
+    }
+  }
+  if (state.phase !== "over") {
+    throw new Error(`Bot match did not finish within ${maxCommands} commands`);
+  }
+  return { seed, state, commands };
+}
+
+export interface BotSimulationSummary {
+  games: number;
+  completed: number;
+  failures: Array<{ seed: string; message: string }>;
+  totalCommands: number;
+  reasons: Record<string, number>;
+  winners: Record<number, number>;
+}
+
+/** Run many seeded bot matches. Failures record the seed instead of throwing. */
+export function runBotSimulation(options: {
+  games?: number;
+  levels: BotLevel[];
+  roundLimit?: number | null;
+  seed?: string;
+}): BotSimulationSummary {
+  const games = options.games ?? 100;
+  const seed = options.seed ?? "dmk-bots";
+  const roundLimit =
+    options.roundLimit === undefined ? LIMITS.defaultRoundLimit : options.roundLimit;
+  const summary: BotSimulationSummary = {
+    games,
+    completed: 0,
+    failures: [],
+    totalCommands: 0,
+    reasons: {},
+    winners: {},
+  };
+  for (let index = 0; index < games; index += 1) {
+    const gameSeed = `${seed}-${index}`;
+    try {
+      const result = simulateBotGame(gameSeed, options.levels, roundLimit);
+      summary.completed += 1;
+      summary.totalCommands += result.commands;
+      const reason = result.state.endReason ?? "unknown";
+      summary.reasons[reason] = (summary.reasons[reason] ?? 0) + 1;
+      const winner = result.state.winner ?? -1;
+      summary.winners[winner] = (summary.winners[winner] ?? 0) + 1;
+    } catch (error) {
+      summary.failures.push({
+        seed: gameSeed,
+        message: error instanceof Error ? error.message : String(error),
       });
       if (summary.failures.length >= 5) break;
     }

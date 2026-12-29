@@ -7,6 +7,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
+    "@dmk/bots": "workspace:*",
     "@dmk/config": "workspace:*",
     "@dmk/content": "workspace:*",
     "@dmk/engine": "workspace:*"

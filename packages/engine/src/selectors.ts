@@ -25,7 +25,7 @@ export function groupStreetIds(group: GroupId): number[] {
   return groupStreets(group).map((tile) => tile.id);
 }
 
-export function groupHasBuildings(state: GameState, group: GroupId): boolean {
+export function groupHasBuildings(state: Pick<GameState, "buildings">, group: GroupId): boolean {
   return groupStreetIds(group).some((id) => (state.buildings[id] ?? 0) > 0);
 }
 
