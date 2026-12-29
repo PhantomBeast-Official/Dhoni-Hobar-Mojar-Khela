@@ -1,0 +1,134 @@
+import { LIMITS } from "@dmk/config";
+import { GROUP_IDS, TILES, getTile } from "@dmk/content";
+import type { GameState } from "./types";
+import { activePlayers, groupStreetIds } from "./selectors";
+
+/**
+ * Structural checks that every state after a successful command must pass.
+ * Returns a list of plain violation descriptions. An empty list means valid.
+ */
+export function checkInvariants(state: GameState): string[] {
+  const violations: string[] = [];
+
+  if (state.players.length < LIMITS.minPlayers || state.players.length > LIMITS.maxPlayers) {
+    violations.push(`player count out of range: ${state.players.length}`);
+  }
+  if (state.owners.length !== TILES.length || state.buildings.length !== TILES.length) {
+    violations.push("board arrays do not match tile count");
+    return violations;
+  }
+
+  const active = activePlayers(state);
+  if (active.length === 0) violations.push("no active players");
+  if (state.phase === "over") {
+    if (
+      state.winner === null ||
+      !state.players[state.winner] ||
+      state.players[state.winner]!.bankrupt
+    ) {
+      violations.push("game over without a valid winner");
+    }
+    if (state.auction !== null || state.trade !== null) {
+      violations.push("game over with an open auction or trade");
+    }
+  } else {
+    const activePlayer = state.players[state.activeSeat];
+    if (!activePlayer || activePlayer.bankrupt)
+      violations.push("active seat is missing or bankrupt");
+    if (active.length === 1) violations.push("one active player left but game is not over");
+  }
+
+  for (const player of state.players) {
+    if (!Number.isInteger(player.cash))
+      violations.push(`seat ${player.seat} cash is not an integer`);
+    if (player.cash < 0) {
+      if (player.bankrupt) violations.push(`bankrupt seat ${player.seat} has negative cash`);
+      else if (player.seat !== state.activeSeat || state.phase !== "debt") {
+        violations.push(`seat ${player.seat} has negative cash outside debt`);
+      }
+    }
+    if (player.bankrupt && player.seat === state.activeSeat && state.phase !== "over") {
+      violations.push(`bankrupt seat ${player.seat} is active`);
+    }
+  }
+
+  for (let tileId = 0; tileId < TILES.length; tileId += 1) {
+    const tile = getTile(tileId);
+    const buildings = state.buildings[tileId] ?? 0;
+    if (buildings > 0 && state.mortgaged[tileId]) {
+      violations.push(`tile ${tileId} has buildings and a mortgage`);
+    }
+    if (buildings < 0 || buildings > 5)
+      violations.push(`tile ${tileId} has invalid building level`);
+    if (tile.type !== "street" && buildings > 0) {
+      violations.push(`non-street tile ${tileId} has buildings`);
+    }
+    const owner = state.owners[tileId] ?? null;
+    if (owner !== null) {
+      const player = state.players[owner];
+      if (!player || player.bankrupt) violations.push(`tile ${tileId} is owned by a bankrupt seat`);
+    }
+    if (state.mortgaged[tileId] && owner === null) {
+      violations.push(`unowned tile ${tileId} is mortgaged`);
+    }
+  }
+
+  for (const group of GROUP_IDS) {
+    const ids = groupStreetIds(group);
+    const anyBuilding = ids.some((id) => (state.buildings[id] ?? 0) > 0);
+    const anyMortgaged = ids.some((id) => state.mortgaged[id]);
+    if (anyBuilding && anyMortgaged) {
+      violations.push(`group ${group} has buildings and a mortgage`);
+    }
+    const levels = ids.map((id) => state.buildings[id] ?? 0);
+    const max = Math.max(...levels);
+    const min = Math.min(...levels);
+    if (anyBuilding && max - min > 1 && state.bank.houses > 0) {
+      violations.push(`group ${group} is not built evenly: [${levels.join(",")}]`);
+    }
+  }
+
+  const { houses, hotels } = state.bank;
+  if (!Number.isInteger(houses) || houses < 0 || houses > LIMITS.bankHouses) {
+    violations.push(`bank houses out of range: ${houses}`);
+  }
+  if (!Number.isInteger(hotels) || hotels < 0 || hotels > LIMITS.bankHotels) {
+    violations.push(`bank hotels out of range: ${hotels}`);
+  }
+  let onBoardHouses = 0;
+  let onBoardHotels = 0;
+  for (const level of state.buildings) {
+    if (level === 5) onBoardHotels += 1;
+    else if (level > 0) onBoardHouses += level;
+  }
+  const conserved = houses + onBoardHouses + 4 * (hotels + onBoardHotels);
+  if (conserved !== LIMITS.bankHouses + 4 * LIMITS.bankHotels) {
+    violations.push(`building supply not conserved: ${conserved}`);
+  }
+
+  if (state.phase === "buy" && state.pendingBuy === null) {
+    violations.push("buy phase without a pending purchase");
+  }
+  if (state.phase !== "buy" && state.pendingBuy !== null) {
+    violations.push("pending purchase outside buy phase");
+  }
+  if (state.phase === "auction" && state.auction === null) {
+    violations.push("auction phase without an auction");
+  }
+  if (state.phase !== "auction" && state.auction !== null) {
+    violations.push("auction state outside auction phase");
+  }
+  if (state.phase === "trade_wait" && state.trade === null) {
+    violations.push("trade_wait phase without a trade");
+  }
+  if (state.phase !== "trade_wait" && state.trade !== null) {
+    violations.push("trade state outside trade_wait phase");
+  }
+  if (state.round < 1) violations.push("round must be at least 1");
+  if (state.roundLimit !== null && state.round > state.roundLimit) {
+    violations.push("round exceeded the round limit");
+  }
+  if (state.version < 0) violations.push("version must not be negative");
+
+  return violations;
+}

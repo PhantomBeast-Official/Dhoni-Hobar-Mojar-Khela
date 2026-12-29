@@ -11,7 +11,7 @@ merged into `development` until the owner completes review.
 | # | Commit subject scope | Original branch | Status |
 |---:|---|---|---|
 | 1 | `chore(workspace-foundation-003)` | `chore/workspace-foundation-003` | done |
-| 2 | `feat(rules-engine-core-004)` | `feat/rules-engine-core-004` | pending |
+| 2 | `feat(rules-engine-core-004)` | `feat/rules-engine-core-004` | done |
 | 3 | `feat(rules-auctions-trades-005)` | `feat/rules-auctions-trades-005` | pending |
 | 4 | `feat(rules-cards-debt-006)` | `feat/rules-cards-debt-006` | pending |
 | 5 | `feat(engine-bots-007)` | `feat/engine-bots-007` | pending |
@@ -50,3 +50,28 @@ merged into `development` until the owner completes review.
   - `corepack pnpm test` — passed (3 tests in `@dmk/config`).
   - `corepack pnpm build` — passed (no app build targets yet).
 - **Result:** passed. No secrets in files. No changes to `main` or `development`.
+
+---
+
+## 2 · `feat(rules-engine-core-004)`
+
+- **Original branch:** `feat/rules-engine-core-004`
+- **Roadmap:** 4
+- **Changes:**
+  - `@dmk/content`: 40 tiles, 8 colour groups, full deed rent ladders, stations, utilities,
+    taxes and card squares; content hash helper.
+  - `@dmk/engine`: pure deterministic state machine for setup (2–6 seats, ৳1,500, 10 rounds,
+    seeded shuffles), dice and movement, salary, taxes, Go to Jail, purchase offer and buying,
+    rent (monopoly double, houses, stations, utilities, mortgages), even build/sell, finite bank
+    (32 houses, 12 hotels), hotel shortage sale rule, mortgage/redeem (10% rounded up), jail
+    (bail, card, doubles exit, three failed rolls, three doubles), debt entry and clearing, round
+    limit with net-worth winner and tie-break, ledger and per-seat stats.
+  - Structural invariant checks after every test command; stale version and turn guards.
+- **Deferred to the next jobs:** auctions and trades (job 5), full cards/deck drawing,
+  off-turn auto-liquidation and bankruptcy (job 6). Declining a purchase keeps the title with the
+  bank until job 5 turns it into an auction.
+- **Files:** `packages/content/**`, `packages/engine/**`, `packages/config/src/index.ts`.
+- **Checks:**
+  - `corepack pnpm typecheck` — passed.
+  - `corepack pnpm test` — passed (39 tests: 3 config, 4 content, 32 engine).
+- **Result:** passed. Commands never mutate input state; version bumps once per success.
