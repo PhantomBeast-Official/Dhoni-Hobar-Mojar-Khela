@@ -11,6 +11,7 @@ export default defineConfig({
       "@dmk/engine": root("packages/engine/src/index.ts"),
       "@dmk/protocol": root("packages/protocol/src/index.ts"),
       "@dmk/account": root("packages/account/src/index.ts"),
+      "@dmk/rooms": root("packages/rooms/src/index.ts"),
       "@dmk/history": root("packages/history/src/index.ts"),
       "@dmk/bots": root("packages/bots/src/index.ts"),
       "@dmk/simulation": root("tooling/simulation/src/index.ts"),

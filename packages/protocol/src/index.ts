@@ -1,4 +1,5 @@
 export * from "./auth";
+export * from "./room";
 
 export interface ApiErrorBody {
   code: string;

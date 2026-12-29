@@ -5,6 +5,7 @@ export const RULES_VERSION = "DMK-RULES-1.0.0";
 export const LIMITS = {
   minPlayers: 2,
   maxPlayers: 6,
+  maxSpectators: 4,
   defaultRoundLimit: 10,
   startingCash: 1500,
   startSalary: 200,
@@ -123,6 +124,8 @@ export const ERROR_CODES = [
   "RATE_LIMITED",
   "NOT_READY",
   "NEED_PLAYERS",
+  "SPECTATING_DISABLED",
+  "SPECTATORS_FULL",
   "GAME_OVER",
   "INVALID_SEAT",
   "ALREADY_STARTED",

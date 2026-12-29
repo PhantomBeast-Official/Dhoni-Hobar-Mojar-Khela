@@ -13,4 +13,5 @@ export * from "./settlement";
 export * from "./turn";
 export * from "./invariants";
 export * from "./apply";
+export * from "./view";
 export { OK, fail, type Outcome } from "./outcome";

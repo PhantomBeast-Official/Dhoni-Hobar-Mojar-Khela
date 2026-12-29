@@ -17,7 +17,7 @@ merged into `development` until the owner completes review.
 | 5 | `feat(engine-bots-007)` | `feat/engine-bots-007` | done |
 | 6 | `feat(api-accounts-auth-008)` | `feat/api-accounts-auth-008` | done |
 | 7 | `feat(api-match-history-009)` | `feat/api-match-history-009` | done |
-| 8 | `feat(api-room-lifecycle-010)` | `feat/api-room-lifecycle-010` | pending |
+| 8 | `feat(api-room-lifecycle-010)` | `feat/api-room-lifecycle-010` | done |
 | 9 | `feat(api-game-commands-reconnect-011)` | `feat/api-game-commands-reconnect-011` | pending |
 | 10 | `feat(web-design-system-012)` | `feat/web-design-system-012` | pending |
 | 11 | `feat(web-home-entry-013)` | `feat/web-home-entry-013` | pending |
@@ -217,3 +217,52 @@ merged into `development` until the owner completes review.
   - `corepack pnpm typecheck` — passed.
   - `corepack pnpm test` — passed (126 tests; 15 new history tests).
 - **Result:** passed. History routes stay disabled by default.
+
+---
+
+## 8 · `feat(api-room-lifecycle-010)`
+
+- **Original branch:** `feat/api-room-lifecycle-010`
+- **Roadmap:** 10
+- **Changes:**
+  - New `@dmk/rooms` package: in-memory lobby with 6-character room codes
+    (`ABC-DEF` from `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`), host at seat 0, join by
+    seat or auto seat, preview without joining, 256-bit seat and spectator tokens
+    stored only as SHA-256 hashes, token resume after refresh, one connection per
+    seat/spectator, spectators capped at 4 (`SPECTATING_DISABLED` /
+    `SPECTATORS_FULL`), account-bound seats with reclaim from another device.
+  - Host-only controls enforced in the manager: update settings (round limit
+    1–50 or unlimited, clock preset standard/relaxed/off, spectators on/off),
+    add bot (Easy/Balanced), remove bot, change seat (move or swap), start,
+    leave with host transfer; idle rooms sweep after 30 minutes with no
+    connected human.
+  - Start needs at least 2 seats and every non-host human ready; builds the
+    engine game with a crypto-shuffled seat order (stored as `engineToRoom`) and
+    a random seed. Public state hides card deck order (`toClientGameState` shows
+    deck counts only) and never includes account IDs, tokens or token hashes.
+  - `@dmk/protocol`: strict Zod schemas and code helpers for all lobby events
+    (`room:create`, `room:preview`, `room:join`, `room:spectate`, `room:ready`,
+    `room:updateSettings`, `room:addBot`, `room:removeBot`, `room:changeSeat`,
+    `room:start`, `room:leave`).
+  - `@dmk/engine`: new `toClientGameState` view function with deck counts.
+  - `@dmk/config`: `maxSpectators: 4`; `SPECTATING_DISABLED`, `SPECTATORS_FULL`
+    error codes.
+  - `@dmk/realtime`: Socket.IO server attached to the same HTTP server, 8 KB
+    frame limit, Origin allowlist from `ALLOWED_ORIGINS` (localhost dev default),
+    per-IP create/join rate limits, optional account cookie binding, broadcasts
+    `room:state`, `room:presence`, `room:replaced`, `room:closed`; tokens appear
+    only in acks and socket memory, never in broadcast state or logs.
+- **Files:** `packages/rooms/**`, `packages/protocol/src/room.ts`,
+  `packages/protocol/src/index.ts`, `packages/engine/src/view.ts`,
+  `packages/engine/src/view.test.ts`, `packages/engine/src/index.ts`,
+  `packages/config/src/index.ts`, `apps/realtime/src/socket.ts`,
+  `apps/realtime/src/socket.test.ts`, `apps/realtime/src/main.ts`,
+  `apps/realtime/package.json`, `tsconfig.base.json`, `vitest.config.ts`,
+  `pnpm-lock.yaml`.
+- **Checks:**
+  - `corepack pnpm lint` — passed.
+  - `corepack pnpm typecheck` — passed.
+  - `corepack pnpm test` — passed (159 tests; 33 new engine view, room and
+    Socket.IO integration tests).
+- **Result:** passed. Lobby is in memory only; no database or hosting provider is
+  connected.

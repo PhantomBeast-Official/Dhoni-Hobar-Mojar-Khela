@@ -9,10 +9,15 @@
     "build": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@dmk/history": "workspace:*",
     "@dmk/account": "workspace:*",
     "@dmk/config": "workspace:*",
+    "@dmk/history": "workspace:*",
     "@dmk/protocol": "workspace:*",
-    "fastify": "^5.6.2"
+    "@dmk/rooms": "workspace:*",
+    "fastify": "^5.6.2",
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.4"
   }
 }
