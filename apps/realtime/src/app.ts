@@ -14,6 +14,12 @@ import {
   type PublicAccount,
 } from "@dmk/account";
 import { resolveFeatureFlags, type FeatureFlags } from "@dmk/config";
+import {
+  HistoryError,
+  InMemoryMatchHistoryRepository,
+  MatchHistoryService,
+  type MatchHistoryRepository,
+} from "@dmk/history";
 import { loginSchema, recoverSchema, signupSchema } from "@dmk/protocol";
 
 export const SESSION_COOKIE = "dmk_session";
@@ -45,6 +51,7 @@ export interface RealtimeAppOptions {
   rateLimits?: Partial<RateLimitOptions>;
   logger?: FastifyServerOptions["logger"];
   bodyLimit?: number;
+  historyRepo?: MatchHistoryRepository;
   onDeleteAccount?: (accountId: string) => void | Promise<void>;
 }
 
@@ -108,6 +115,8 @@ export function createRealtimeApp(options: RealtimeAppOptions = {}): {
   app: FastifyInstance;
   accounts: AccountService;
   repo: AccountRepository;
+  history: MatchHistoryService;
+  historyRepo: MatchHistoryRepository;
   flags: FeatureFlags;
 } {
   const flags = options.flags ?? resolveFeatureFlags();
@@ -117,6 +126,10 @@ export function createRealtimeApp(options: RealtimeAppOptions = {}): {
   const secure = options.secureCookies ?? false;
   const limits = { ...DEFAULT_RATE_LIMITS, ...options.rateLimits };
   const accounts = new AccountService({ repo, now, sessionTtlMs });
+  const historyRepo = options.historyRepo ?? new InMemoryMatchHistoryRepository();
+  const history = new MatchHistoryService({ repo: historyRepo, now });
+  // Account deletion removes profile, sessions and history.
+  accounts.onDeleteAccount((accountId) => history.deleteForAccount(accountId));
   if (options.onDeleteAccount) accounts.onDeleteAccount(options.onDeleteAccount);
 
   const signupLimiter = new RateLimiter(limits.signupPerIp, limits.windowMs, now);
@@ -239,7 +252,66 @@ export function createRealtimeApp(options: RealtimeAppOptions = {}): {
     return reply.header("set-cookie", clearSessionCookie(secure)).code(204).send();
   });
 
-  return { app, accounts, repo, flags };
+  const historyGuard = async (_request: FastifyRequest, reply: FastifyReply) => {
+    if (!flags.matchHistory || !flags.accounts) {
+      return reply.code(403).send(errorBody("FEATURE_DISABLED"));
+    }
+    return undefined;
+  };
+
+  app.get<{ Querystring: { limit?: string; cursor?: string } }>(
+    "/api/me/matches",
+    { preHandler: historyGuard },
+    async (request, reply) => {
+      const auth = await authenticate(request);
+      if (!auth) return reply.code(401).send(errorBody("UNAUTHENTICATED"));
+      const fields: Record<string, string> = {};
+      let limit: number | undefined;
+      if (request.query.limit !== undefined) {
+        if (!/^\d{1,3}$/.test(request.query.limit)) {
+          fields.limit = "limit_format";
+        } else {
+          limit = Number(request.query.limit);
+          if (limit < 1 || limit > 50) fields.limit = "limit_range";
+        }
+      }
+      if (Object.keys(fields).length > 0) {
+        return reply.code(400).send(errorBody("VALIDATION", fields));
+      }
+      try {
+        const page = await history.listForAccount(auth.account.id, {
+          limit,
+          cursor: request.query.cursor ?? null,
+        });
+        return reply
+          .header("set-cookie", sessionCookie(auth.token, auth.expiresAt - now(), secure))
+          .send(page);
+      } catch (error) {
+        if (error instanceof HistoryError) {
+          return reply
+            .code(400)
+            .send(errorBody("VALIDATION", { [error.field]: `${error.field}_format` }));
+        }
+        throw error;
+      }
+    },
+  );
+
+  app.get<{ Params: { matchId: string } }>(
+    "/api/me/matches/:matchId",
+    { preHandler: historyGuard },
+    async (request, reply) => {
+      const auth = await authenticate(request);
+      if (!auth) return reply.code(401).send(errorBody("UNAUTHENTICATED"));
+      const match = await history.getForAccount(auth.account.id, request.params.matchId);
+      if (!match) return reply.code(404).send(errorBody("NOT_FOUND"));
+      return reply
+        .header("set-cookie", sessionCookie(auth.token, auth.expiresAt - now(), secure))
+        .send({ match });
+    },
+  );
+
+  return { app, accounts, repo, history, historyRepo, flags };
 }
 
 export function buildApp(options: RealtimeAppOptions = {}): FastifyInstance {

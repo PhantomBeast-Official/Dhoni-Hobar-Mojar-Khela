@@ -236,6 +236,9 @@ importers:
       '@dmk/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@dmk/history':
+        specifier: workspace:*
+        version: link:../../packages/history
       '@dmk/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
@@ -280,6 +283,18 @@ importers:
       '@dmk/content':
         specifier: workspace:*
         version: link:../content
+
+  packages/history:
+    dependencies:
+      '@dmk/config':
+        specifier: workspace:*
+        version: link:../config
+      '@dmk/content':
+        specifier: workspace:*
+        version: link:../content
+      '@dmk/engine':
+        specifier: workspace:*
+        version: link:../engine
 
   packages/protocol:
     dependencies:

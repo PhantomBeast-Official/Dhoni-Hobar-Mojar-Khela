@@ -9,6 +9,7 @@
     "build": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@dmk/history": "workspace:*",
     "@dmk/account": "workspace:*",
     "@dmk/config": "workspace:*",
     "@dmk/protocol": "workspace:*",

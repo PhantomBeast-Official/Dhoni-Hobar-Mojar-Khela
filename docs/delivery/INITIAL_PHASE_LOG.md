@@ -16,7 +16,7 @@ merged into `development` until the owner completes review.
 | 4 | `feat(rules-cards-debt-006)` | `feat/rules-cards-debt-006` | done |
 | 5 | `feat(engine-bots-007)` | `feat/engine-bots-007` | done |
 | 6 | `feat(api-accounts-auth-008)` | `feat/api-accounts-auth-008` | done |
-| 7 | `feat(api-match-history-009)` | `feat/api-match-history-009` | pending |
+| 7 | `feat(api-match-history-009)` | `feat/api-match-history-009` | done |
 | 8 | `feat(api-room-lifecycle-010)` | `feat/api-room-lifecycle-010` | pending |
 | 9 | `feat(api-game-commands-reconnect-011)` | `feat/api-game-commands-reconnect-011` | pending |
 | 10 | `feat(web-design-system-012)` | `feat/web-design-system-012` | pending |
@@ -186,3 +186,34 @@ merged into `development` until the owner completes review.
   - `corepack pnpm typecheck` — passed.
   - `corepack pnpm test` — passed (111 tests; 23 new account and auth tests).
 - **Result:** passed. No token, password or recovery code is logged or stored in plain text.
+
+---
+
+## 7 · `feat(api-match-history-009)`
+
+- **Original branch:** `feat/api-match-history-009`
+- **Roadmap:** 9
+- **Changes:**
+  - New `@dmk/history` package: match record builder from a finished engine state,
+    in-memory repository, `MatchHistoryService` with idempotent `recordMatch`,
+    cursor-paginated `listForAccount`, summary (played, wins, total and best net
+    worth), detail view for participants only, and `deleteForAccount` hook.
+  - Only logged-in seats become participants. Guest seats stay in the snapshot as
+    anonymous seats. Guest-only matches are not stored.
+  - `@dmk/realtime`: `GET /api/me/matches?limit=&cursor=` and
+    `GET /api/me/matches/:matchId` behind `ENABLE_MATCH_HISTORY` (default OFF;
+    also needs accounts ON). Session cookie required; responses never include
+    account IDs, password hashes or tokens.
+  - `DELETE /api/auth/account` now calls the history delete hook through the account
+    service. Shared matches stay for other players; the deleted seat becomes
+    anonymous. Matches with no participants left are removed.
+  - Draft SQL schema under `packages/history/sql/schema.sql` (not run; no database
+    provider is selected or connected).
+- **Files:** `packages/history/**`, `apps/realtime/src/app.ts`,
+  `apps/realtime/src/history.test.ts`, `apps/realtime/package.json`,
+  `tsconfig.base.json`, `vitest.config.ts`, `pnpm-lock.yaml`.
+- **Checks:**
+  - `corepack pnpm lint` — passed.
+  - `corepack pnpm typecheck` — passed.
+  - `corepack pnpm test` — passed (126 tests; 15 new history tests).
+- **Result:** passed. History routes stay disabled by default.
