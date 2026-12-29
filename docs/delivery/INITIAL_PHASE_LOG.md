@@ -15,7 +15,7 @@ merged into `development` until the owner completes review.
 | 3 | `feat(rules-auctions-trades-005)` | `feat/rules-auctions-trades-005` | done |
 | 4 | `feat(rules-cards-debt-006)` | `feat/rules-cards-debt-006` | done |
 | 5 | `feat(engine-bots-007)` | `feat/engine-bots-007` | done |
-| 6 | `feat(api-accounts-auth-008)` | `feat/api-accounts-auth-008` | pending |
+| 6 | `feat(api-accounts-auth-008)` | `feat/api-accounts-auth-008` | done |
 | 7 | `feat(api-match-history-009)` | `feat/api-match-history-009` | pending |
 | 8 | `feat(api-room-lifecycle-010)` | `feat/api-room-lifecycle-010` | pending |
 | 9 | `feat(api-game-commands-reconnect-011)` | `feat/api-game-commands-reconnect-011` | pending |
@@ -161,3 +161,28 @@ merged into `development` until the owner completes review.
   - `corepack pnpm simulate --games 1000 --players 3 --seed sim-v1` — 1000/1000 completed,
     0 failures, 0 rejected commands, 0.89 s.
 - **Result:** passed.
+---
+
+## 6 · `feat(api-accounts-auth-008)`
+
+- **Original branch:** `feat/api-accounts-auth-008`
+- **Roadmap:** 8
+- **Changes:**
+  - `@dmk/account`: user ID, password, display name and recovery-code policy; Argon2id
+    (hash-wasm) with per-secret salt; SHA-256 hashed 256-bit session tokens; rolling 30-day
+    sessions; one-time recovery codes stored hashed and rotated on recovery; in-memory
+    repository; fixed-window rate limiter; delete-account hooks.
+  - `@dmk/protocol`: strict Zod schemas for signup, login and recovery (unknown fields fail).
+  - `@dmk/realtime`: Fastify app with `/api/health` and auth routes (signup, login, logout,
+    logout-all, me, recover, delete account). HttpOnly/SameSite=Lax cookie, Secure in
+    production, 8 KB body limit, generic credential errors, per-IP and per-user rate limits.
+  - Draft SQL schema under `packages/account/sql/schema.sql` for the later storage phase.
+  - All auth routes stay behind `ENABLE_ACCOUNTS`; the default is OFF and returns
+    `FEATURE_DISABLED` (403). No database or hosting provider is selected or connected.
+- **Files:** `packages/protocol/**`, `packages/account/**`, `apps/realtime/**`,
+  `tsconfig.base.json`, `vitest.config.ts`, `pnpm-lock.yaml`.
+- **Checks:**
+  - `corepack pnpm lint` — passed.
+  - `corepack pnpm typecheck` — passed.
+  - `corepack pnpm test` — passed (111 tests; 23 new account and auth tests).
+- **Result:** passed. No token, password or recovery code is logged or stored in plain text.
