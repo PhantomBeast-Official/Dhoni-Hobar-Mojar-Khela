@@ -1,4 +1,5 @@
 import { GROUPS, TILES, type GroupId } from "@dmk/content";
+import { startAuction } from "./auction";
 import { afterLanding } from "./turn";
 import { OK, fail, type Outcome } from "./outcome";
 import {
@@ -36,15 +37,12 @@ export function handleBuy(state: GameState, seat: number, events: GameEvent[]): 
   return OK;
 }
 
-/**
- * Decline the pending purchase. Roadmap job 5 replaces this with an auction.
- * Until then the title stays with the bank and play continues.
- */
-export function handleDeclineBuy(state: GameState, _seat: number, _events: GameEvent[]): Outcome {
+/** Decline the pending purchase. The title goes to auction immediately. */
+export function handleDeclineBuy(state: GameState, _seat: number, events: GameEvent[]): Outcome {
   if (state.phase !== "buy" || state.pendingBuy === null) return fail("NO_PENDING_PURCHASE");
+  const tileId = state.pendingBuy;
   state.pendingBuy = null;
-  state.phase = "act";
-  afterLanding(state);
+  startAuction(state, tileId, events);
   return OK;
 }
 

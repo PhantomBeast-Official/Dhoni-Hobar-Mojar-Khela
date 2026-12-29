@@ -1,5 +1,6 @@
 import { LIMITS } from "@dmk/config";
 import { TILES } from "@dmk/content";
+import { startAuction } from "./auction";
 import { sendToJail } from "./jail";
 import { OK, fail, type Outcome } from "./outcome";
 import { rentFor } from "./selectors";
@@ -94,10 +95,13 @@ export function resolveLanding(
     case "utility": {
       const owner = state.owners[tileId] ?? null;
       if (owner === null) {
-        if (tile.price !== undefined && player.cash >= tile.price) {
+        if (tile.price === undefined) return;
+        if (player.cash >= tile.price) {
           state.pendingBuy = tileId;
           state.phase = "buy";
           events.push({ type: "buy_offer", seat, tile: tileId });
+        } else {
+          startAuction(state, tileId, events);
         }
         return;
       }

@@ -43,7 +43,10 @@ export function checkInvariants(state: GameState): string[] {
       violations.push(`seat ${player.seat} cash is not an integer`);
     if (player.cash < 0) {
       if (player.bankrupt) violations.push(`bankrupt seat ${player.seat} has negative cash`);
-      else if (player.seat !== state.activeSeat || state.phase !== "debt") {
+      else if (
+        player.seat !== state.activeSeat ||
+        (state.phase !== "debt" && state.phase !== "trade_wait")
+      ) {
         violations.push(`seat ${player.seat} has negative cash outside debt`);
       }
     }
@@ -129,6 +132,40 @@ export function checkInvariants(state: GameState): string[] {
     violations.push("round exceeded the round limit");
   }
   if (state.version < 0) violations.push("version must not be negative");
+
+  if (state.auction) {
+    const { auction } = state;
+    const tile = getTile(auction.tile);
+    if (tile.price === undefined) violations.push("auction on an unownable tile");
+    if (state.owners[auction.tile] !== null) violations.push("auction for an owned tile");
+    if (auction.leader === null) {
+      if (auction.highBid !== 0) violations.push("auction has a bid but no leader");
+    } else {
+      const leader = state.players[auction.leader];
+      if (!leader || leader.bankrupt) violations.push("auction leader is invalid");
+      if (auction.passed.includes(auction.leader)) violations.push("auction leader has passed");
+      if (auction.highBid < auction.opening) violations.push("auction bid below opening");
+      if (leader && auction.highBid > leader.cash) violations.push("auction bid above cash");
+    }
+    if (!auction.active.includes(auction.leader ?? -1) && auction.leader !== null) {
+      violations.push("auction leader is not an active bidder");
+    }
+  }
+
+  if (state.trade) {
+    const { trade } = state;
+    if (trade.proposer === trade.recipient) violations.push("trade with self");
+    if (state.players[trade.proposer]?.bankrupt) violations.push("trade by a bankrupt proposer");
+    if (state.players[trade.recipient]?.bankrupt)
+      violations.push("trade with a bankrupt recipient");
+    if (trade.waitingSeat !== trade.proposer && trade.waitingSeat !== trade.recipient) {
+      violations.push("trade waiting seat is not a party");
+    }
+    if (!["roll", "act", "debt"].includes(trade.returnPhase)) {
+      violations.push("trade has an invalid return phase");
+    }
+    if (state.phase !== "trade_wait") violations.push("trade open outside trade_wait");
+  }
 
   return violations;
 }

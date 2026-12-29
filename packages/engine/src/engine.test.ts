@@ -209,14 +209,16 @@ describe("purchase and rent", () => {
     expect(buy.state.stats[0]!.titlesBought).toBe(1);
   });
 
-  it("leaves the title with the bank on decline until auctions are added", () => {
+  it("sends a declined purchase to auction", () => {
     const state = custom(2, (s) => {
       s.players[0]!.position = 38;
     });
     const roll = play(state, { type: "ROLL", seat: 0 }, { dice: [1, 2] });
     const decline = play(roll.state, { type: "DECLINE_BUY", seat: 0 });
     expect(decline.state.owners[1]).toBeNull();
-    expect(decline.state.phase).toBe("act");
+    expect(decline.state.phase).toBe("auction");
+    expect(decline.state.auction?.tile).toBe(1);
+    expect(decline.state.auction?.opening).toBe(30);
   });
 
   it("doubles base street rent for a complete colour group", () => {
@@ -535,9 +537,10 @@ describe("debt, jail and round end", () => {
     expect(roll.state.players[0]!.inJail).toBe(false);
     expect(roll.state.players[0]!.position).toBe(14);
     expect(roll.state.phase).toBe("buy");
-    const decline = play(roll.state, { type: "DECLINE_BUY", seat: 0 });
-    expect(decline.state.phase).toBe("act");
-    expect(decline.state.activeSeat).toBe(0);
+    const bought = play(roll.state, { type: "BUY", seat: 0 });
+    expect(bought.state.phase).toBe("act");
+    expect(bought.state.activeSeat).toBe(0);
+    expect(bought.state.pendingExtraRoll).toBe(false);
   });
 
   it("tracks failed jail rolls and charges bail on the third", () => {

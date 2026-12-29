@@ -12,7 +12,7 @@ merged into `development` until the owner completes review.
 |---:|---|---|---|
 | 1 | `chore(workspace-foundation-003)` | `chore/workspace-foundation-003` | done |
 | 2 | `feat(rules-engine-core-004)` | `feat/rules-engine-core-004` | done |
-| 3 | `feat(rules-auctions-trades-005)` | `feat/rules-auctions-trades-005` | pending |
+| 3 | `feat(rules-auctions-trades-005)` | `feat/rules-auctions-trades-005` | done |
 | 4 | `feat(rules-cards-debt-006)` | `feat/rules-cards-debt-006` | pending |
 | 5 | `feat(engine-bots-007)` | `feat/engine-bots-007` | pending |
 | 6 | `feat(api-accounts-auth-008)` | `feat/api-accounts-auth-008` | pending |
@@ -75,3 +75,29 @@ merged into `development` until the owner completes review.
   - `corepack pnpm typecheck` — passed.
   - `corepack pnpm test` — passed (39 tests: 3 config, 4 content, 32 engine).
 - **Result:** passed. Commands never mutate input state; version bumps once per success.
+
+---
+
+## 3 · `feat(rules-auctions-trades-005)`
+
+- **Original branch:** `feat/rules-auctions-trades-005`
+- **Roadmap:** 5
+- **Changes:**
+  - Auctions: decline or unaffordable landing opens an auction at 60% of list rounded down to
+    ৳10; bids of at least +৳10, capped by cash; leader cannot raise or pass; passing removes the
+    bidder; early close when only the leader remains; winner pays the bank and receives the title;
+    no bids keeps the title with the bank; extra roll is preserved after the close; EXPIRE_PHASE
+    closes with the current leader.
+  - Trades: offer validation (ownership, cash available, no cash from a negative balance, no
+    buildings in touched groups, at least one title or ৳1, one open trade), recipient accepts,
+    rejects or makes one editable counter; proposer cancel; expiry; atomic transfer of titles and
+    cash; mortgaged titles move with their mortgage; board-change revalidation; debt can be settled
+    by an accepted trade.
+  - EXPIRE_PHASE for roll, buy, act, auction, trade_wait.
+- **Files:** `packages/engine/src/auction.ts`, `trade.ts`, `expiry.ts`, `apply.ts`, `property.ts`,
+  `movement.ts`, `invariants.ts`, `index.ts`, `auction-trade.test.ts`, `engine.test.ts`.
+- **Checks:**
+  - `corepack pnpm lint` — passed.
+  - `corepack pnpm typecheck` — passed.
+  - `corepack pnpm test` — passed (56 tests: 17 new for auctions, trades and expiry).
+- **Result:** passed.

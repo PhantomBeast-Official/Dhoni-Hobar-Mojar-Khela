@@ -1,7 +1,16 @@
 import { LIMITS } from "@dmk/config";
 import { cloneState } from "./setup";
+import { handleBid, handlePassBid } from "./auction";
+import { handleExpirePhase } from "./expiry";
 import { handleRoll } from "./movement";
 import { returnOneJailCardToDeck } from "./jail";
+import {
+  handleAcceptTrade,
+  handleCancelTrade,
+  handleCounterTrade,
+  handleProposeTrade,
+  handleRejectTrade,
+} from "./trade";
 import {
   handleBuy,
   handleDeclineBuy,
@@ -116,15 +125,41 @@ function dispatch(
       endTurn(state, events);
       return OK;
     }
-    case "BID":
+    case "BID": {
+      if (!Number.isInteger(command.amount)) return fail("INVALID_BID");
+      return handleBid(state, command.seat, command.amount, events);
+    }
     case "PASS_BID":
-    case "PROPOSE_TRADE":
+      return handlePassBid(state, command.seat, events);
+    case "PROPOSE_TRADE": {
+      const seatCheck = activeSeatCheck(state, command.seat);
+      if (!seatCheck.ok) return seatCheck;
+      return handleProposeTrade(
+        state,
+        command.seat,
+        command.to,
+        { titles: command.giveTitles, cash: command.giveCash },
+        { titles: command.takeTitles, cash: command.takeCash },
+        events,
+      );
+    }
     case "ACCEPT_TRADE":
+      return handleAcceptTrade(state, command.seat, events);
     case "REJECT_TRADE":
+      return handleRejectTrade(state, command.seat, events);
     case "COUNTER_TRADE":
+      return handleCounterTrade(
+        state,
+        command.seat,
+        { titles: command.giveTitles, cash: command.giveCash },
+        { titles: command.takeTitles, cash: command.takeCash },
+        events,
+      );
     case "CANCEL_TRADE":
-    case "DECLARE_BANKRUPTCY":
+      return handleCancelTrade(state, command.seat, events);
     case "EXPIRE_PHASE":
+      return handleExpirePhase(state, ctx, events);
+    case "DECLARE_BANKRUPTCY":
       return fail("INVALID_COMMAND");
   }
 }
