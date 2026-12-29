@@ -20,7 +20,7 @@ merged into `development` until the owner completes review.
 | 8 | `feat(api-room-lifecycle-010)` | `feat/api-room-lifecycle-010` | done |
 | 9 | `feat(api-game-commands-reconnect-011)` | `feat/api-game-commands-reconnect-011` | done |
 | 10 | `feat(web-design-system-012)` | `feat/web-design-system-012` | done |
-| 11 | `feat(web-home-entry-013)` | `feat/web-home-entry-013` | pending |
+| 11 | `feat(web-home-entry-013)` | `feat/web-home-entry-013` | done |
 | 12 | `feat(web-lobby-014)` | `feat/web-lobby-014` | pending |
 | 13 | `feat(web-table-desktop-015)` | `feat/web-table-desktop-015` | pending |
 | 14 | `feat(web-table-mobile-016)` | `feat/web-table-mobile-016` | pending |
@@ -371,4 +371,48 @@ merged into `development` until the owner completes review.
     icons/emblem/tokens).
   - `corepack pnpm --filter @dmk/web build` — passed (Next.js 16.5.3).
 - **Result:** passed. Visual check on localhost is done with the final
+  verification commit.
+
+---
+
+## 11 · `feat(web-home-entry-013)`
+
+- **Original branch:** `feat/web-home-entry-013`
+- **Roadmap:** 13
+- **Changes:**
+  - Home `/` rebuilt as the real entry page: brand hero (“মজার খেলা, সিরিয়াস
+    লেনদেন।” + supporting line), cream illustration card with the Emblem, six
+    tokens and an original composition, meta chips (2–6 players, 10 rounds, no
+    download, guest play), and the single brand-red main CTA
+    “বন্ধুদের সাথে খেলুন”. Secondary CTA “বটদের সাথে অভ্যাস করুন”.
+  - Guest profile card: display name field with validation (empty means the
+    default “অতিথি” name; otherwise 2–24 characters, whitespace collapsed) and
+    token chooser as a six-option radio group with shape + colour + label.
+    Profile is saved in localStorage (`dmk.profile`), reloaded on mount, and
+    every token is readable without colour (unique shape and two-letter mark).
+  - Create room: “নতুন রুম বানান” goes to `/r/new` (wired in the room
+    integration commit). Join room: code field formats input as `ABC-DEF`,
+    accepts lower case, validates with `normalizeRoomCode`/`isValidRoomCode`
+    from `@dmk/protocol`, shows an inline error plus assertive announcement on
+    a bad code, and goes to `/r/<CODE>` on success.
+  - Quick rules section with four illustrated steps (roll and move, land and
+    rent, houses and hotels, cash and jail) and a rules sheet with focus trap,
+    Esc close and “বুঝেছি” close button.
+  - Language toggle in the top bar switches every string between Bangla and
+    English and updates `html lang`.
+- **Files:** `apps/web/src/app/page.tsx`,
+  `apps/web/src/components/home/HomeExperience.tsx`,
+  `apps/web/src/components/home/HomeExperience.test.tsx`,
+  `apps/web/src/lib/profile.ts`,
+  `apps/web/src/components/ui/TextField.tsx`,
+  `apps/web/src/lib/i18n/messages/{bn,en}.ts`; removed the temporary
+  `StyleguideDemo`.
+- **Checks:**
+  - `corepack pnpm lint` — passed.
+  - `corepack pnpm typecheck` — passed.
+  - `corepack pnpm test` — passed (33 web tests; 7 new home tests: hero,
+    profile save, profile load, name validation, local/create routes, join code
+    format + validation, rules sheet).
+  - `corepack pnpm --filter @dmk/web build` — passed.
+- **Result:** passed. Screenshot review is done on localhost with the final
   verification commit.

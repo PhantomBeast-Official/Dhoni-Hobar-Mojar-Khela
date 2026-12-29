@@ -5,10 +5,14 @@ export interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
   hint?: string;
   error?: string;
+  /** Classes for the wrapper, for example width. */
+  className?: string;
+  /** Classes for the input itself, for example room-code tracking. */
+  inputClassName?: string;
 }
 
 export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
-  { label, hint, error, id, className, ...rest },
+  { label, hint, error, id, className, inputClassName, ...rest },
   ref,
 ) {
   const autoId = useId();
@@ -30,6 +34,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
         className={cn(
           "min-h-12 w-full rounded-btn border bg-soft px-4 text-base text-ink placeholder:text-muted focus:border-green",
           error ? "border-red" : "border-line",
+          inputClassName,
         )}
         {...rest}
       />
