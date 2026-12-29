@@ -66,6 +66,7 @@ async function createServer(
     now,
     rateLimits: options.rateLimits,
     sweepIntervalMs: null,
+    deadlineIntervalMs: null,
   });
   await created.app.listen({ port: 0, host: "127.0.0.1" });
   const address = created.app.server.address();
@@ -125,6 +126,8 @@ describe("lobby create, preview and join", () => {
         ready: false,
         connected: true,
         botLevel: null,
+        idle: false,
+        clockExpiries: 0,
       },
     ]);
     expect(room.emptySeats).toEqual([1, 2, 3, 4, 5]);

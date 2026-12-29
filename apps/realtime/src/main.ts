@@ -21,7 +21,19 @@ if (!isProduction && origins.length === 0) {
   origins.push("http://localhost:3000", "http://127.0.0.1:3000");
 }
 
-const rooms = new RoomManager();
+const rooms = new RoomManager({
+  onMatchEnd: (input) =>
+    created.history.recordMatch({
+      id: input.matchId,
+      roomCode: input.roomCode,
+      state: input.state,
+      seatAccounts: input.seatAccounts,
+      seatNames: input.seatNames,
+      seatIsBot: input.seatIsBot,
+      startedAt: input.startedAt,
+      endedAt: input.endedAt,
+    }),
+});
 const socketServer = attachSocketServer(app.server, {
   rooms,
   accounts: created.accounts,

@@ -18,7 +18,7 @@ merged into `development` until the owner completes review.
 | 6 | `feat(api-accounts-auth-008)` | `feat/api-accounts-auth-008` | done |
 | 7 | `feat(api-match-history-009)` | `feat/api-match-history-009` | done |
 | 8 | `feat(api-room-lifecycle-010)` | `feat/api-room-lifecycle-010` | done |
-| 9 | `feat(api-game-commands-reconnect-011)` | `feat/api-game-commands-reconnect-011` | pending |
+| 9 | `feat(api-game-commands-reconnect-011)` | `feat/api-game-commands-reconnect-011` | done |
 | 10 | `feat(web-design-system-012)` | `feat/web-design-system-012` | pending |
 | 11 | `feat(web-home-entry-013)` | `feat/web-home-entry-013` | pending |
 | 12 | `feat(web-lobby-014)` | `feat/web-lobby-014` | pending |
@@ -266,3 +266,62 @@ merged into `development` until the owner completes review.
     Socket.IO integration tests).
 - **Result:** passed. Lobby is in memory only; no database or hosting provider is
   connected.
+
+---
+
+## 9 · `feat(api-game-commands-reconnect-011)`
+
+- **Original branch:** `feat/api-game-commands-reconnect-011`
+- **Roadmap:** 11
+- **Changes:**
+  - Command pipeline: `game:command { code, seatToken, seq, nonce?, command }`.
+    Socket must be attached to that seat; token must match. One async mutex per
+    room in the Socket.IO layer (other rooms are not blocked). Zod strict schemas
+    for every client command; `EXPIRE_PHASE` is server-only.
+  - Per-seat sequence ring buffer of the last 64 acks. A duplicate `seq` returns
+    the cached ack (`replayed: true`) and does nothing twice. Older `seq` gets
+    `STALE_STATE`; a wrong `expectedVersion` gets `STALE_STATE` with a fresh
+    snapshot. Successful commands bump the engine version by one.
+  - Fair dice: 32-byte seed committed with SHA-256 at game start; each roll uses
+    HMAC-SHA256(seed, client nonce) with rejection sampling (bytes under 252).
+    The server reveals the seed (`game:proof`) and publishes the next
+    commitment. `verifyDiceProof` is exported for clients and tests. Card dice
+    use `${nonce}|card`. Bot and timeout rolls use server nonces.
+  - Clocks: deadline and deadline kind stored from `CLOCK_PRESETS` per phase;
+    auction bids reset to `auctionBidReset`. `room:pause` / `room:resume` (host
+    only) freeze the clock, reject commands with `PAUSED`, and add pause time
+    back on resume. A late command after the deadline triggers expiry first and
+    is rejected (late bid closes the auction before the sweep). `handle.tick()`
+    runs due deadlines; default timer is 250 ms.
+  - Bots and auto-pilot: after start, each command, expiry and replace-bot, the
+    server plays every bot seat (including replaced seats marked `autopilot`)
+    with `chooseLegalBotCommand` and rule-17 fallback until a human decision or
+    game over.
+  - Reconnect: resume by seat/spectator token returns the full room snapshot
+    plus the last 64 events and recent proofs. One connection per seat; older
+    sockets receive `room:replaced`. Disconnected seats keep their seat.
+  - Replace-bot (`room:replaceBot`): host only, playing only. Allowed after the
+    60 s disconnect hold window (`HOLD_ACTIVE`) or when a seat is marked idle
+    after three clock expiries (`idle`, `clockExpiries` in public seats). The old
+    player token becomes a spectator token; `NOT_DISCONNECTED` for connected
+    seats; the last human host cannot be replaced.
+  - Rematch (`room:rematch`): host only after game over (`GAME_NOT_OVER`
+    otherwise). Reuses room and seats with a fresh shuffled game, new match ID,
+    new dice commitment, reset seq rings and reset idle/expiry counters.
+  - Game over records the match once through `onMatchEnd`; the realtime server
+    wires this to `@dmk/history` so logged-in seats get history entries and
+    guest-only matches are skipped.
+  - `@dmk/config`: `PAUSED`, `HOLD_ACTIVE`, `NOT_DISCONNECTED`, `GAME_NOT_OVER`
+    error codes.
+- **Files:** `packages/rooms/src/index.ts`, `packages/rooms/src/game.test.ts`,
+  `packages/rooms/package.json`, `packages/protocol/src/game.ts`,
+  `packages/protocol/src/index.ts`, `packages/config/src/index.ts`,
+  `apps/realtime/src/socket.ts`, `apps/realtime/src/main.ts`,
+  `apps/realtime/src/socket.test.ts`, `apps/realtime/src/game.test.ts`,
+  `pnpm-lock.yaml`.
+- **Checks:**
+  - `corepack pnpm lint` — passed.
+  - `corepack pnpm typecheck` — passed.
+  - `corepack pnpm test` — passed (175 tests; 16 new game, clock, proof,
+    reconnect, replace-bot, rematch and history integration tests).
+- **Result:** passed.

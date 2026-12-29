@@ -317,6 +317,9 @@ importers:
 
   packages/rooms:
     dependencies:
+      '@dmk/bots':
+        specifier: workspace:*
+        version: link:../bots
       '@dmk/config':
         specifier: workspace:*
         version: link:../config

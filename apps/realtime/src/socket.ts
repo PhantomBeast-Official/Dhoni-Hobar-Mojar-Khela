@@ -2,17 +2,27 @@ import type { Server as HttpServer } from "node:http";
 import { Server, type Socket } from "socket.io";
 import { RateLimiter, type AccountService } from "@dmk/account";
 import { LIMITS, type FeatureFlags } from "@dmk/config";
-import type { RoomManager } from "@dmk/rooms";
-import { formatRoomCode, type RoomErrorCode, type YouInfo } from "@dmk/rooms";
+import {
+  formatRoomCode,
+  type DiceProof,
+  type RoomErrorCode,
+  type RoomManager,
+  type YouInfo,
+} from "@dmk/rooms";
 import {
   addBotEventSchema,
   changeSeatEventSchema,
   createRoomEventSchema,
+  gameCommandEventSchema,
   joinRoomEventSchema,
   leaveRoomEventSchema,
+  pauseRoomEventSchema,
   previewRoomEventSchema,
   readyEventSchema,
+  rematchRoomEventSchema,
   removeBotEventSchema,
+  replaceBotEventSchema,
+  resumeRoomEventSchema,
   spectateRoomEventSchema,
   startRoomEventSchema,
   updateSettingsEventSchema,
@@ -24,6 +34,7 @@ export interface SocketAckError {
   code: string;
   messageKey: string;
   fields?: Record<string, string>;
+  [key: string]: unknown;
 }
 
 export interface SocketAckSuccess {
@@ -63,11 +74,14 @@ export interface SocketServerOptions {
   rateLimits?: SocketRateLimits;
   /** Sweep interval for idle rooms. `null` disables the timer (tests call sweep). */
   sweepIntervalMs?: number | null;
+  /** Deadline sweep interval. `null` disables the timer (tests call tick). */
+  deadlineIntervalMs?: number | null;
 }
 
 export interface SocketServerHandle {
   io: Server;
   sweep: () => string[];
+  tick: () => Promise<void>;
   close: () => Promise<void>;
 }
 
@@ -124,6 +138,25 @@ export function attachSocketServer(
         : undefined,
   });
 
+  // One async mutex per room. Other rooms are never blocked.
+  const roomLocks = new Map<string, Promise<void>>();
+  const withRoomLock = async <T>(code: string, task: () => T | Promise<T>): Promise<T> => {
+    const previous = roomLocks.get(code) ?? Promise.resolve();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const current = previous.then(() => gate);
+    roomLocks.set(code, current);
+    await previous.catch(() => undefined);
+    try {
+      return await task();
+    } finally {
+      release();
+      if (roomLocks.get(code) === current) roomLocks.delete(code);
+    }
+  };
+
   const createLimiter = new RateLimiter(
     options.rateLimits?.createPerMinute ?? LIMITS.rateLimit.createRoomPerMinute,
     60_000,
@@ -172,6 +205,24 @@ export function attachSocketServer(
         .map((seat) => seat.seat),
       connectedSpectators: state.connectedSpectators,
     });
+  };
+
+  const broadcastEffects = (
+    code: string,
+    events: readonly unknown[],
+    proofs: readonly DiceProof[],
+    version: number,
+  ): void => {
+    if (events.length > 0) {
+      io.to(channel(code)).emit("game:events", {
+        code: formatRoomCode(code),
+        version,
+        events,
+      });
+    }
+    for (const proof of proofs) {
+      io.to(channel(code)).emit("game:proof", proof);
+    }
   };
 
   const detach = (
@@ -290,11 +341,17 @@ export function attachSocketServer(
       detach(socket, true, { code: result.value.code, token });
       await attach(socket, result.value.code, "player", token);
       broadcastState(result.value.code);
-      return successAck(
+      const ack = successAck(
         result.value.room,
         result.value.you,
         result.value.seatToken ? { name: "seatToken", value: result.value.seatToken } : undefined,
       );
+      if (result.value.resumed) {
+        ack.events = result.value.events ?? [];
+        ack.proofs = result.value.proofs ?? [];
+        ack.version = result.value.room.game?.version ?? 0;
+      }
+      return ack;
     });
 
     onEvent(socket, "room:spectate", spectateRoomEventSchema, async (input) => {
@@ -309,13 +366,19 @@ export function attachSocketServer(
       detach(socket, true, { code: result.value.code, token });
       await attach(socket, result.value.code, "spectator", token);
       broadcastState(result.value.code);
-      return successAck(
+      const ack = successAck(
         result.value.room,
         result.value.you,
         result.value.spectatorToken
           ? { name: "spectatorToken", value: result.value.spectatorToken }
           : undefined,
       );
+      if (result.value.resumed) {
+        ack.events = result.value.events ?? [];
+        ack.proofs = result.value.proofs ?? [];
+        ack.version = result.value.room.game?.version ?? 0;
+      }
+      return ack;
     });
 
     onEvent(socket, "room:ready", readyEventSchema, (input) => {
@@ -353,11 +416,112 @@ export function attachSocketServer(
       return { ok: true, room: result.value.room };
     });
 
-    onEvent(socket, "room:start", startRoomEventSchema, (input) => {
-      const result = rooms.startRoom(input);
+    onEvent(socket, "room:start", startRoomEventSchema, async (input) => {
+      const result = await withRoomLock(input.code, () => rooms.startRoom(input));
+      if (!result.ok) return toSocketError(result.code);
+      broadcastEffects(
+        result.value.code,
+        result.value.events,
+        result.value.proofs,
+        result.value.version,
+      );
+      broadcastState(result.value.code);
+      return {
+        ok: true,
+        room: result.value.room,
+        events: result.value.events,
+        proofs: result.value.proofs,
+        version: result.value.version,
+      };
+    });
+
+    onEvent(socket, "game:command", gameCommandEventSchema, async (input) => {
+      const data = socket.data as SocketData;
+      if (data.roomCode !== input.code || data.token !== input.seatToken) {
+        return socketError("INVALID_TOKEN");
+      }
+      const ack = await withRoomLock(input.code, () =>
+        rooms.submitCommand({
+          code: input.code,
+          token: input.seatToken,
+          seq: input.seq,
+          nonce: input.nonce,
+          command: input.command,
+        }),
+      );
+      if (!ack.replayed) {
+        const events = ack.ok ? ack.events : (ack.events ?? []);
+        const proofs = ack.ok ? ack.proofs : (ack.proofs ?? []);
+        const snapshot = ack.ok ? ack.room : ack.snapshot;
+        const version = ack.ok ? ack.version : (snapshot?.game?.version ?? 0);
+        if (events.length > 0 || proofs.length > 0) {
+          broadcastEffects(input.code, events, proofs, version);
+        }
+        if (snapshot) broadcastState(input.code);
+      }
+      return ack;
+    });
+
+    onEvent(socket, "room:pause", pauseRoomEventSchema, async (input) => {
+      const result = await withRoomLock(input.code, () => rooms.pauseRoom(input));
       if (!result.ok) return toSocketError(result.code);
       broadcastState(result.value.code);
+      io.to(channel(result.value.code)).emit("room:paused", {
+        code: result.value.room.code,
+        paused: true,
+        deadlineAt: result.value.room.deadlineAt,
+      });
       return { ok: true, room: result.value.room };
+    });
+
+    onEvent(socket, "room:resume", resumeRoomEventSchema, async (input) => {
+      const result = await withRoomLock(input.code, () => rooms.resumeRoom(input));
+      if (!result.ok) return toSocketError(result.code);
+      broadcastState(result.value.code);
+      io.to(channel(result.value.code)).emit("room:paused", {
+        code: result.value.room.code,
+        paused: false,
+        deadlineAt: result.value.room.deadlineAt,
+      });
+      return { ok: true, room: result.value.room };
+    });
+
+    onEvent(socket, "room:replaceBot", replaceBotEventSchema, async (input) => {
+      const result = await withRoomLock(input.code, () => rooms.replaceBot(input));
+      if (!result.ok) return toSocketError(result.code);
+      broadcastEffects(
+        result.value.code,
+        result.value.events,
+        result.value.proofs,
+        result.value.version,
+      );
+      broadcastState(result.value.code);
+      return {
+        ok: true,
+        room: result.value.room,
+        events: result.value.events,
+        proofs: result.value.proofs,
+        version: result.value.version,
+      };
+    });
+
+    onEvent(socket, "room:rematch", rematchRoomEventSchema, async (input) => {
+      const result = await withRoomLock(input.code, () => rooms.rematchRoom(input));
+      if (!result.ok) return toSocketError(result.code);
+      broadcastEffects(
+        result.value.code,
+        result.value.events,
+        result.value.proofs,
+        result.value.version,
+      );
+      broadcastState(result.value.code);
+      return {
+        ok: true,
+        room: result.value.room,
+        events: result.value.events,
+        proofs: result.value.proofs,
+        version: result.value.version,
+      };
     });
 
     onEvent(socket, "room:leave", leaveRoomEventSchema, (input) => {
@@ -404,20 +568,46 @@ export function attachSocketServer(
     return closed;
   };
 
+  const tick = async (): Promise<void> => {
+    for (const code of rooms.dueDeadlineCodes()) {
+      try {
+        const transition = await withRoomLock(code, () => rooms.processDeadline(code));
+        if (!transition) continue;
+        broadcastEffects(transition.code, transition.events, transition.proofs, transition.version);
+        broadcastState(transition.code);
+      } catch (error) {
+        console.error(
+          `[realtime] deadline error: ${error instanceof Error ? error.name : "UnknownError"}`,
+        );
+      }
+    }
+  };
+
   const sweepIntervalMs = options.sweepIntervalMs === undefined ? 30_000 : options.sweepIntervalMs;
+  const deadlineIntervalMs =
+    options.deadlineIntervalMs === undefined ? 250 : options.deadlineIntervalMs;
   let timer: ReturnType<typeof setInterval> | null = null;
+  let deadlineTimer: ReturnType<typeof setInterval> | null = null;
   if (sweepIntervalMs !== null && sweepIntervalMs > 0) {
     timer = setInterval(sweep, sweepIntervalMs);
     timer.unref?.();
   }
+  if (deadlineIntervalMs !== null && deadlineIntervalMs > 0) {
+    deadlineTimer = setInterval(() => {
+      void tick();
+    }, deadlineIntervalMs);
+    deadlineTimer.unref?.();
+  }
 
   const close = async (): Promise<void> => {
     if (timer) clearInterval(timer);
+    if (deadlineTimer) clearInterval(deadlineTimer);
     timer = null;
+    deadlineTimer = null;
     await new Promise<void>((resolve) => {
       io.close(() => resolve());
     });
   };
 
-  return { io, sweep, close };
+  return { io, sweep, tick, close };
 }
