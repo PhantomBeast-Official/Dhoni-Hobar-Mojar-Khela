@@ -1,4 +1,5 @@
 import { closeAuction } from "./auction";
+import { autoLiquidate } from "./bankruptcy";
 import { handleRoll } from "./movement";
 import { handleDeclineBuy } from "./property";
 import { OK, fail, type Outcome } from "./outcome";
@@ -41,6 +42,10 @@ export function handleExpirePhase(
     events.push({ type: "phase_expired", phase: expired });
     return handleRoll(state, state.activeSeat, ctx, events);
   }
-  // Debt timeout (auto-liquidation and bankruptcy) arrives with the debt job.
-  return fail("INVALID_COMMAND", { reason: "expiry_not_ready" });
+  if (expired === "debt") {
+    events.push({ type: "phase_expired", phase: expired });
+    autoLiquidate(state, state.activeSeat, events, state.debtCreditor);
+    return OK;
+  }
+  return fail("INVALID_COMMAND");
 }

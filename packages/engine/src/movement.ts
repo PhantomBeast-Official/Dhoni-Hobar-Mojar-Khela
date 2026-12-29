@@ -1,10 +1,11 @@
 import { LIMITS } from "@dmk/config";
 import { TILES } from "@dmk/content";
 import { startAuction } from "./auction";
+import { drawCard } from "./cards";
 import { sendToJail } from "./jail";
 import { OK, fail, type Outcome } from "./outcome";
 import { rentFor } from "./selectors";
-import { pay, receiveFromBank } from "./settlement";
+import { pay, receiveFromBank, settleDebtIfCleared } from "./settlement";
 import { afterLanding } from "./turn";
 import type { ApplyContext, GameEvent, GameState } from "./types";
 
@@ -69,6 +70,7 @@ export function resolveLanding(
   state: GameState,
   seat: number,
   tileId: number,
+  ctx: ApplyContext,
   lctx: LandingContext,
   events: GameEvent[],
 ): void {
@@ -81,8 +83,12 @@ export function resolveLanding(
     case "go":
     case "jail":
     case "rest":
+      return;
     case "chance":
+      drawCard(state, seat, "chance", ctx, lctx, events);
+      return;
     case "fortune":
+      drawCard(state, seat, "fortune", ctx, lctx, events);
       return;
     case "gotojail":
       sendToJail(state, seat, "square", events);
@@ -96,6 +102,8 @@ export function resolveLanding(
       const owner = state.owners[tileId] ?? null;
       if (owner === null) {
         if (tile.price === undefined) return;
+        // A player already in debt (for example after a bail charge) cannot buy or bid.
+        if (player.cash < 0) return;
         if (player.cash >= tile.price) {
           state.pendingBuy = tileId;
           state.phase = "buy";
@@ -153,7 +161,7 @@ export function handleRoll(
       state.doublesCount = 0;
       state.pendingExtraRoll = false;
       moveBy(state, seat, total, events);
-      resolveLanding(state, seat, player.position, {}, events);
+      resolveLanding(state, seat, player.position, ctx, {}, events);
       if (state.activeSeat === seat) afterLanding(state);
       return OK;
     }
@@ -167,7 +175,7 @@ export function handleRoll(
       state.pendingExtraRoll = false;
       pay(state, seat, null, LIMITS.jailBail, "bail", events);
       moveBy(state, seat, total, events);
-      resolveLanding(state, seat, player.position, {}, events);
+      resolveLanding(state, seat, player.position, ctx, {}, events);
       if (state.activeSeat === seat) afterLanding(state);
       return OK;
     }
@@ -186,7 +194,10 @@ export function handleRoll(
   state.doublesCount = doubles ? state.doublesCount + 1 : 0;
   state.pendingExtraRoll = doubles;
   moveBy(state, seat, total, events);
-  resolveLanding(state, seat, player.position, {}, events);
-  if (state.activeSeat === seat) afterLanding(state);
+  resolveLanding(state, seat, player.position, ctx, {}, events);
+  if (state.activeSeat === seat) {
+    if (state.phase === "debt" && player.cash >= 0) settleDebtIfCleared(state, events);
+    afterLanding(state);
+  }
   return OK;
 }

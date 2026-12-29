@@ -150,6 +150,17 @@ export function checkInvariants(state: GameState): string[] {
     if (!auction.active.includes(auction.leader ?? -1) && auction.leader !== null) {
       violations.push("auction leader is not an active bidder");
     }
+    for (const bidder of [...auction.active, ...auction.passed]) {
+      if (!state.players[bidder] || state.players[bidder]!.bankrupt) {
+        violations.push(`auction includes a bankrupt or missing bidder ${bidder}`);
+      }
+    }
+  }
+
+  for (const entry of state.pendingReversals) {
+    if (state.players[entry.from]?.bankrupt) {
+      violations.push("bankrupt seat still has a pending reversal");
+    }
   }
 
   if (state.trade) {

@@ -13,7 +13,7 @@ merged into `development` until the owner completes review.
 | 1 | `chore(workspace-foundation-003)` | `chore/workspace-foundation-003` | done |
 | 2 | `feat(rules-engine-core-004)` | `feat/rules-engine-core-004` | done |
 | 3 | `feat(rules-auctions-trades-005)` | `feat/rules-auctions-trades-005` | done |
-| 4 | `feat(rules-cards-debt-006)` | `feat/rules-cards-debt-006` | pending |
+| 4 | `feat(rules-cards-debt-006)` | `feat/rules-cards-debt-006` | done |
 | 5 | `feat(engine-bots-007)` | `feat/engine-bots-007` | pending |
 | 6 | `feat(api-accounts-auth-008)` | `feat/api-accounts-auth-008` | pending |
 | 7 | `feat(api-match-history-009)` | `feat/api-match-history-009` | pending |
@@ -100,4 +100,38 @@ merged into `development` until the owner completes review.
   - `corepack pnpm lint` — passed.
   - `corepack pnpm typecheck` — passed.
   - `corepack pnpm test` — passed (56 tests: 17 new for auctions, trades and expiry).
+- **Result:** passed.
+
+---
+
+## 4 · `feat(rules-cards-debt-006)`
+
+- **Original branch:** `feat/rules-cards-debt-006`
+- **Roadmap:** 6
+- **Changes:**
+  - 32 cards (16 Chance, 16 Fortune) with Bangla and English text and effects: money, per-player
+    collect/pay, repairs per house/hotel, jail-release cards, Go to Jail, fixed moves, move-by,
+    nearest station (double rent) and nearest utility (10× a fresh roll). Jail-release cards stay
+    out while held; other cards go to the bottom of the deck.
+  - Off-turn auto-liquidation: sell buildings evenly (highest stack first), then mortgage cheapest
+    titles; bankruptcy to the creditor with unpaid-claim reversal (latest first, capped by cash),
+    building sale at half cost, title/cash/jail-card transfer, or return to bank; immediate win
+    when one seat remains.
+  - Voluntary bankruptcy in roll/act/debt; debt timeout via EXPIRE_PHASE (auto-liquidate or bankrupt).
+  - Seed fuzzing found one bug: a third failed jail roll could charge bail into debt and then a
+    landing could overwrite debt with an auction. Fixed: no purchase offer or auction while cash
+    is negative, and debt clears when a card brings cash back to zero or above. Regression test added.
+  - Seeded simulation harness (`@dmk/simulation`) with invariant checks after every command.
+- **Files:** `packages/content/src/cards.ts`, `packages/content/src/index.test.ts`,
+  `packages/engine/src/{cards,bankruptcy,settlement,movement,expiry,apply,invariants,index,types}.ts`,
+  `packages/engine/src/cards-debt.test.ts`, `packages/engine/src/engine.test.ts`,
+  `tooling/simulation/**`, `tsconfig.base.json`, `vitest.config.ts`, `pnpm-lock.yaml`.
+- **Checks:**
+  - `corepack pnpm lint` — passed.
+  - `corepack pnpm typecheck` — passed.
+  - `corepack pnpm test` — passed (74 tests).
+  - `corepack pnpm simulate --games 1000 --players 4 --seed initial` — 1000/1000 completed,
+    0 failures, 0 rejected commands, 1.15 s.
+  - `corepack pnpm simulate --games 1000 --players 3 --seed sim-v1` — 1000/1000 completed,
+    0 failures, 0 rejected commands, 0.89 s.
 - **Result:** passed.

@@ -1,6 +1,7 @@
 import { LIMITS } from "@dmk/config";
 import { cloneState } from "./setup";
 import { handleBid, handlePassBid } from "./auction";
+import { handleDeclareBankruptcy } from "./bankruptcy";
 import { handleExpirePhase } from "./expiry";
 import { handleRoll } from "./movement";
 import { returnOneJailCardToDeck } from "./jail";
@@ -159,8 +160,11 @@ function dispatch(
       return handleCancelTrade(state, command.seat, events);
     case "EXPIRE_PHASE":
       return handleExpirePhase(state, ctx, events);
-    case "DECLARE_BANKRUPTCY":
-      return fail("INVALID_COMMAND");
+    case "DECLARE_BANKRUPTCY": {
+      const seatCheck = activeSeatCheck(state, command.seat);
+      if (!seatCheck.ok) return seatCheck;
+      return handleDeclareBankruptcy(state, command.seat, events);
+    }
   }
 }
 

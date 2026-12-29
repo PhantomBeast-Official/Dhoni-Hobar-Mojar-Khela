@@ -90,10 +90,10 @@ describe("setup", () => {
 describe("dice, movement and salary", () => {
   it("pays salary once when passing Start", () => {
     const state = custom(2, (s) => {
-      s.players[0]!.position = 39;
+      s.players[0]!.position = 37;
     });
     const result = play(state, { type: "ROLL", seat: 0 }, { dice: [1, 2] });
-    expect(result.state.players[0]!.position).toBe(2);
+    expect(result.state.players[0]!.position).toBe(0);
     expect(result.state.players[0]!.cash).toBe(1700);
     expect(result.state.phase).toBe("act");
     expect(result.state.stats[0]!.startPasses).toBe(1);
@@ -569,6 +569,24 @@ describe("debt, jail and round end", () => {
     expect(out.state.players[0]!.cash).toBe(1450);
     expect(out.state.phase).toBe("buy"); // landed on Mymensingh Station
     expect(out.events.some((e) => e.type === "jail_left" && e.method === "third")).toBe(true);
+  });
+
+  it("keeps debt when the third jail roll bail cannot be paid and lands on a title", () => {
+    const state = custom(2, (s) => {
+      s.players[0]!.inJail = true;
+      s.players[0]!.jailTurns = 2;
+      s.players[0]!.position = 10;
+      s.players[0]!.cash = 20;
+      s.activeSeat = 0;
+      s.phase = "roll";
+    });
+    const out = play(state, { type: "ROLL", seat: 0 }, { dice: [2, 3] });
+    expect(out.state.players[0]!.inJail).toBe(false);
+    expect(out.state.players[0]!.position).toBe(15);
+    expect(out.state.players[0]!.cash).toBe(-30);
+    expect(out.state.phase).toBe("debt");
+    expect(out.state.pendingBuy).toBeNull();
+    expect(out.state.auction).toBeNull();
   });
 
   it("uses a held jail card", () => {

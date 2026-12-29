@@ -54,6 +54,7 @@ export interface LedgerEntry {
   tile?: number;
   amount?: number;
   cardId?: string;
+  tiles?: number[];
 }
 
 export interface DiceRoll {

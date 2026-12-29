@@ -67,13 +67,28 @@ describe("board content", () => {
     }
   });
 
-  it("keeps the content hash stable and decks empty until the cards job", () => {
+  it("keeps a stable content hash and 32 unique cards in two 16-card decks", () => {
     expect(CONTENT_HASH).toMatch(/^[0-9a-f]{8}$/);
     expect(CONTENT_HASH).toBe(
       fnv1a(JSON.stringify({ tiles: TILES, groups: GROUPS, cards: CARDS })),
     );
-    expect(CARDS).toHaveLength(0);
-    expect(CHANCE_CARDS).toHaveLength(0);
-    expect(FORTUNE_CARDS).toHaveLength(0);
+    expect(CARDS).toHaveLength(32);
+    expect(CHANCE_CARDS).toHaveLength(16);
+    expect(FORTUNE_CARDS).toHaveLength(16);
+    expect(new Set(CARDS.map((card) => card.id)).size).toBe(32);
+    for (const card of CARDS) {
+      expect(card.deck).toBe(card.id.startsWith("chance") ? "chance" : "fortune");
+      expect(card.titleBn.length).toBeGreaterThan(0);
+      expect(card.titleEn.length).toBeGreaterThan(0);
+      expect(card.textBn.length).toBeGreaterThan(0);
+      expect(card.textEn.length).toBeGreaterThan(0);
+      if (card.effect.kind === "moveTo") {
+        expect(TILES[card.effect.tile]).toBeDefined();
+      }
+    }
+    for (const deck of [CHANCE_CARDS, FORTUNE_CARDS]) {
+      expect(deck.filter((card) => card.effect.kind === "jailFree")).toHaveLength(1);
+      expect(deck.filter((card) => card.effect.kind === "goToJail")).toHaveLength(1);
+    }
   });
 });

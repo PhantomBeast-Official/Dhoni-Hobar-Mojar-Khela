@@ -12,6 +12,7 @@ export default defineConfig({
       "@dmk/protocol": root("packages/protocol/src/index.ts"),
       "@dmk/account": root("packages/account/src/index.ts"),
       "@dmk/bots": root("packages/bots/src/index.ts"),
+      "@dmk/simulation": root("tooling/simulation/src/index.ts"),
     },
   },
   test: {
