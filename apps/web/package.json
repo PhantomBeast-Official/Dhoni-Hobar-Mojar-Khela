@@ -1,0 +1,24 @@
+{
+  "name": "@dmk/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000"
+  },
+  "dependencies": {
+    "@dmk/bots": "workspace:*",
+    "@dmk/config": "workspace:*",
+    "@dmk/content": "workspace:*",
+    "@dmk/engine": "workspace:*",
+    "@dmk/protocol": "workspace:*",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "tailwindcss": "4.3.5"
+  }
+}

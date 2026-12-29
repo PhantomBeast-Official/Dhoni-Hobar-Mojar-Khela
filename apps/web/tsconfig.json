@@ -1,0 +1,18 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "jsx": "preserve",
+    "plugins": [{ "name": "next" }],
+    "paths": {
+      "@/*": ["./src/*"],
+      "@dmk/config": ["../../packages/config/src/index.ts"],
+      "@dmk/content": ["../../packages/content/src/index.ts"],
+      "@dmk/engine": ["../../packages/engine/src/index.ts"],
+      "@dmk/protocol": ["../../packages/protocol/src/index.ts"],
+      "@dmk/bots": ["../../packages/bots/src/index.ts"]
+    }
+  },
+  "include": ["next-env.d.ts", "src/**/*.ts", "src/**/*.tsx", ".next/types/**/*.ts"],
+  "exclude": ["node_modules"]
+}

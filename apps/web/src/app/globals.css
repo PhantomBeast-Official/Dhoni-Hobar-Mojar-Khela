@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #eef5f1;
+  --color-dots: #cfe2d7;
+  --color-surface: #ffffff;
+  --color-glass: #ffffffc7;
+  --color-soft: #f4f8f6;
+  --color-ink: #10231b;
+  --color-muted: #5d6f66;
+  --color-line: #dbe7e0;
+  --color-green: #006a4e;
+  --color-green-2: #00845f;
+  --color-green-dark: #00523c;
+  --color-green-soft: #dff1e8;
+  --color-red: #c62839;
+  --color-brand-red: #e03a4f;
+  --color-red-soft: #fdecee;
+  --color-amber: #f2b233;
+  --color-amber-soft: #fff4d6;
+  --color-cream: #fff8ec;
+  --color-paper: #f7ebd7;
+  --color-board-frame: #0b4a3a;
+  --color-danger: #a31e2d;
+  --color-success: #1b8a5a;
+  --color-lagoon: #1f7a9c;
+  --color-plum: #9b3f72;
+  --color-lime: #5e7a1e;
+
+  --font-bangla: "Anek Bangla", "Noto Sans Bengali", "System UI", system-ui, sans-serif;
+  --font-latin: "DM Sans", "Anek Bangla", system-ui, sans-serif;
+  --font-serif-bn: "Tiro Bangla", "Anek Bangla", Georgia, serif;
+
+  --radius-btn: 14px;
+  --radius-card: 20px;
+  --radius-sheet: 24px;
+  --shadow-soft: 0 8px 24px rgba(0, 60, 40, 0.08);
+}
+
+:root {
+  --bg: #eef5f1;
+  --ink: #10231b;
+  --green: #006a4e;
+  --red: #c62839;
+  --amber: #f2b233;
+  --surface: #ffffff;
+}
+
+html {
+  min-height: 100%;
+  background: var(--bg);
+}
+
+body {
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: var(--font-bangla);
+  line-height: 1.65;
+  background-color: var(--color-bg);
+  background-image:
+    radial-gradient(circle at 1px 1px, var(--color-dots) 1px, transparent 0),
+    radial-gradient(60rem 40rem at 15% -10%, rgba(0, 106, 78, 0.09), transparent 65%),
+    radial-gradient(48rem 32rem at 110% 15%, rgba(242, 178, 51, 0.1), transparent 65%);
+  background-size:
+    24px 24px,
+    auto,
+    auto;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+:lang(en) body {
+  font-family: var(--font-latin);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-green);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px #ffffff;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+.glass-bar {
+  background: var(--color-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.money {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.room-code {
+  font-family: var(--font-latin);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+}
+
+.btn-lip {
+  box-shadow: 0 2px 0 0 rgba(0, 35, 24, 0.35);
+}
+
+.sheet-scrim {
+  background: rgba(8, 36, 26, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

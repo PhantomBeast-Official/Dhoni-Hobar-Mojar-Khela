@@ -19,7 +19,7 @@ merged into `development` until the owner completes review.
 | 7 | `feat(api-match-history-009)` | `feat/api-match-history-009` | done |
 | 8 | `feat(api-room-lifecycle-010)` | `feat/api-room-lifecycle-010` | done |
 | 9 | `feat(api-game-commands-reconnect-011)` | `feat/api-game-commands-reconnect-011` | done |
-| 10 | `feat(web-design-system-012)` | `feat/web-design-system-012` | pending |
+| 10 | `feat(web-design-system-012)` | `feat/web-design-system-012` | done |
 | 11 | `feat(web-home-entry-013)` | `feat/web-home-entry-013` | pending |
 | 12 | `feat(web-lobby-014)` | `feat/web-lobby-014` | pending |
 | 13 | `feat(web-table-desktop-015)` | `feat/web-table-desktop-015` | pending |
@@ -325,3 +325,50 @@ merged into `development` until the owner completes review.
   - `corepack pnpm test` — passed (175 tests; 16 new game, clock, proof,
     reconnect, replace-bot, rematch and history integration tests).
 - **Result:** passed.
+
+---
+
+## 10 · `feat(web-design-system-012)`
+
+- **Original branch:** `feat/web-design-system-012`
+- **Roadmap:** 12
+- **Changes:**
+  - New Next.js 16 App Router app in `apps/web` (port 3000, React 19,
+    Tailwind CSS v4 through `@tailwindcss/postcss`). Workspace packages
+    `@dmk/config`, `@dmk/content`, `@dmk/engine`, `@dmk/protocol`, `@dmk/bots`
+    are transpiled as source.
+  - “দেশি রঙ” theme tokens in `globals.css` `@theme`: mint canvas with faint
+    dot pattern and two soft glows, glass top bar, white/cream cards, green
+    actions, red brand energy, deep green board frame, cream deeds, focus ring
+    with white gap, reduced-motion override. Font stacks use Anek Bangla, DM
+    Sans and Tiro Bangla with local fallbacks (no network font fetch).
+  - Brand primitives: original SVG `Emblem` (“ছক্কা ও টাকা” seal), 25 original
+    24 px line icons, six token badges with unique shape, colour and two-letter
+    label (`TokenBadge`, `TOKENS`), stacked Bangla wordmark in the top bar.
+  - Accessible primitives: `Button` (primary/brand/secondary/ghost/danger,
+    48 px phone and 44 px desktop targets, 2 px bottom lip), `Card`, `Chip`,
+    `TextField` (label, hint, error with ARIA links), `Sheet` (focus trap, Esc
+    close, focus restore, backdrop rule, destructive confirm ignores backdrop,
+    44 px close), `Announcer` (one polite status region and one assertive
+    alert region).
+  - i18n foundation in `lib/i18n`: Bangla and English dictionaries with typed
+    key parity, `I18nProvider` persisting the choice in localStorage and
+    updating `document.documentElement.lang`, plus `LanguageToggle`.
+  - Format helpers: Bangla and English money (`৳১,৫০০` / `৳1,500`), numbers
+    and seconds with one digit system per call.
+  - Design-system page at `/` with colour swatches, buttons, chips, field,
+    token row, live-announcer demo and both sheet types.
+- **Files:** `apps/web/package.json`, `apps/web/next.config.ts`,
+  `apps/web/tsconfig.json`, `apps/web/postcss.config.mjs`,
+  `apps/web/next-env.d.ts`, `apps/web/src/app/{globals.css,layout.tsx,page.tsx}`,
+  `apps/web/src/components/**`, `apps/web/src/lib/**`, `tsconfig.base.json`,
+  `tsconfig.json`, `vitest.config.ts`, `pnpm-lock.yaml`.
+- **Checks:**
+  - `corepack pnpm lint` — passed.
+  - `corepack pnpm typecheck` — passed.
+  - `corepack pnpm test` — passed (26 new web tests: contrast pairs, format,
+    dictionary parity, locale toggle, buttons, fields, sheets, announcer,
+    icons/emblem/tokens).
+  - `corepack pnpm --filter @dmk/web build` — passed (Next.js 16.5.3).
+- **Result:** passed. Visual check on localhost is done with the final
+  verification commit.

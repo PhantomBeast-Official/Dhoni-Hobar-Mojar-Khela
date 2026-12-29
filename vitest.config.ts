@@ -15,7 +15,11 @@ export default defineConfig({
       "@dmk/history": root("packages/history/src/index.ts"),
       "@dmk/bots": root("packages/bots/src/index.ts"),
       "@dmk/simulation": root("tooling/simulation/src/index.ts"),
+      "@": root("apps/web/src"),
     },
+  },
+  oxc: {
+    jsx: { runtime: "automatic" },
   },
   test: {
     include: [

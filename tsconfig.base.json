@@ -26,7 +26,8 @@
       "@dmk/rooms": ["packages/rooms/src/index.ts"],
       "@dmk/history": ["packages/history/src/index.ts"],
       "@dmk/bots": ["packages/bots/src/index.ts"],
-      "@dmk/simulation": ["tooling/simulation/src/index.ts"]
+      "@dmk/simulation": ["tooling/simulation/src/index.ts"],
+      "@/*": ["apps/web/src/*"]
     }
   }
 }
