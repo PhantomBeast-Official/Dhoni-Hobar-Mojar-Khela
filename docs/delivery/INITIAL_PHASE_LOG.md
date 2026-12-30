@@ -21,7 +21,7 @@ merged into `development` until the owner completes review.
 | 9 | `feat(api-game-commands-reconnect-011)` | `feat/api-game-commands-reconnect-011` | done |
 | 10 | `feat(web-design-system-012)` | `feat/web-design-system-012` | done |
 | 11 | `feat(web-home-entry-013)` | `feat/web-home-entry-013` | done |
-| 12 | `feat(web-lobby-014)` | `feat/web-lobby-014` | pending |
+| 12 | `feat(web-lobby-014)` | `feat/web-lobby-014` | done |
 | 13 | `feat(web-table-desktop-015)` | `feat/web-table-desktop-015` | pending |
 | 14 | `feat(web-table-mobile-016)` | `feat/web-table-mobile-016` | pending |
 | 15 | `feat(web-deed-assets-ledger-017)` | `feat/web-deed-assets-ledger-017` | pending |
@@ -416,3 +416,44 @@ merged into `development` until the owner completes review.
   - `corepack pnpm --filter @dmk/web build` — passed.
 - **Result:** passed. Screenshot review is done on localhost with the final
   verification commit.
+
+---
+
+## 12 · `feat(web-lobby-014)`
+
+- **Original branch:** `feat/web-lobby-014`
+- **Roadmap:** 14
+- **Changes:**
+  - Lobby view `LobbyView` driven by `PublicRoomState` and a `LobbyYou`
+    ({ role, seat }) plus an action callbacks object. It reads the public
+    shape from `@dmk/rooms`: filled `seats`, `emptySeats`, formatted room code,
+    settings, host seat and spectator count.
+  - Invite block: large room code (`ABC-DEF`, `room-code` style), copy-code and
+    copy-invite buttons (clipboard API with textarea fallback), invite text
+    from the brand copy (“আমার রুমে যোগ দাও — ধনী হবার মজার খেলা! রুম কোড:
+    ABC-DEF · link”), polite live announcement on copy.
+  - Six-seat grid with stable token per seat (`tokenForSeat`): human seat shows
+    token, name, seat number, host chip, ready/not-ready chip, connected or
+    disconnected chip, “আপনি” chip for your seat and an idle indicator; bot
+    seat shows level chip; empty seat shows dashed card and, for the host, a
+    “এই সিটে বট” button using the selected bot level (easy/balanced).
+  - Host controls: add/remove bots, clock preset (standard/relaxed/off), round
+    limit (5/10/15/unlimited), allow spectators toggle; all disabled for
+    non-hosts with an explanation. Guest control: ready toggle for own human
+    seat. Start button enabled only for the host when at least 2 seats are
+    filled and every other human seat is ready; hint text names the missing
+    step. Leave button and pending/error states.
+  - Added Bangla and English lobby strings.
+- **Files:** `apps/web/src/components/lobby/LobbyView.tsx`,
+  `apps/web/src/components/lobby/LobbyView.test.tsx`,
+  `apps/web/src/lib/table/seatTokens.ts`,
+  `apps/web/src/lib/i18n/messages/{bn,en}.ts`, `apps/web/tsconfig.json`.
+- **Checks:**
+  - `corepack pnpm lint` — passed.
+  - `corepack pnpm typecheck` — passed.
+  - `corepack pnpm test` — passed (41 web tests; 8 new lobby tests: seat
+    display, start gating, minimum players, guest ready + host-only controls,
+    add/remove bot, settings, clipboard copy, pending/error/spectator).
+  - `corepack pnpm --filter @dmk/web build` — passed.
+- **Result:** passed. Lobby is wired to the Socket.IO server in the room
+  integration commit.

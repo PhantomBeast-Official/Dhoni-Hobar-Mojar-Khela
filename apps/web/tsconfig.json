@@ -10,6 +10,9 @@
       "@dmk/content": ["../../packages/content/src/index.ts"],
       "@dmk/engine": ["../../packages/engine/src/index.ts"],
       "@dmk/protocol": ["../../packages/protocol/src/index.ts"],
+      "@dmk/rooms": ["../../packages/rooms/src/index.ts"],
+      "@dmk/account": ["../../packages/account/src/index.ts"],
+      "@dmk/history": ["../../packages/history/src/index.ts"],
       "@dmk/bots": ["../../packages/bots/src/index.ts"]
     }
   },
