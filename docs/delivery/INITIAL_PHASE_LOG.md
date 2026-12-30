@@ -27,7 +27,7 @@ merged into `development` until the owner completes review.
 | 15 | `feat(web-deed-assets-ledger-017)` | `feat/web-deed-assets-ledger-017` | done |
 | 16 | `feat(web-auction-trade-sheets-018)` | `feat/web-auction-trade-sheets-018` | done |
 | 17 | `feat(web-practice-mode-019)` | `feat/web-practice-mode-019` | done |
-| 18 | `feat(web-account-history-020)` | `feat/web-account-history-020` | pending |
+| 18 | `feat(web-account-history-020)` | `feat/web-account-history-020` | done |
 | 19 | `feat(web-room-integration-021)` | `feat/web-room-integration-021` | pending |
 
 ---
@@ -702,5 +702,63 @@ merged into `development` until the owner completes review.
     built.
   - `corepack pnpm exec playwright test` — passed (1 e2e test; 5/5 repeat
     runs), run with user-space libs and fonts in the sandbox.
+- **Result:** passed. Localhost visual review is done with the final
+  verification commit.
+
+---
+
+## 18 · `feat(web-account-history-020)`
+
+- **Original branch:** `feat/web-account-history-020`
+- **Roadmap:** 20
+- **Changes:**
+  - Account HTTP client (`lib/account/client.ts`): signup, login, me, logout,
+    logout-all, recover, delete account, match list (limit/cursor) and match
+    detail. Uses `credentials: "include"` so the HttpOnly session cookie stays
+    on the API origin, maps API errors to `AccountApiError` with fields, and
+    defaults to `NEXT_PUBLIC_REALTIME_URL`/`http://localhost:3001`.
+  - Flags: pages stay behind the default-off flags. `NEXT_PUBLIC_ENABLE_ACCOUNTS`
+    off or API `FEATURE_DISABLED` shows a notice that accounts and history are
+    not open yet, with guest play links. No account API call is made while off.
+  - `/login` (`AuthExperience`): tabs for login, new account and recovery with
+    code. Client-side checks for user ID, display name, password and recovery
+    code; server field errors (common password, taken ID, wrong credentials,
+    wrong recovery code, rate limit, network) map to friendly Bangla/English
+    text. Sign-up and recovery show the new recovery code once with a copy
+    button and a warning; login goes to `/me`.
+  - `/me` (`MeExperience`): account profile (display name, user ID, join
+    date), history link, logout and logout-all, danger zone delete with a
+    destructive confirmation sheet that requires typing the exact user ID;
+    guest state shows login/sign-up links. Guest name and token settings stay
+    editable in a shared `GuestProfileCard`.
+  - `/me/matches` (`HistoryExperience`): summary cards (played, wins, total
+    and best net worth), saved match list with result chips, players, rounds,
+    end reason, net worth and cash, load-more paging with cursor, empty state,
+    error retry, and a detail sheet with all seats (you, winner, bankrupt,
+    land, buildings, cash, net worth).
+  - Added a small site footer with links to home, practice, rules, matches,
+    settings and login. Added Bangla and English account, auth, error, profile
+    and history strings in `messages/account.ts` spread into both dictionaries.
+    Added `formatDate` with one digit system.
+  - Added `account.test.tsx`: HTTP client, error mapping, date format, flag-off
+    notice, login validation/error/success, sign-up with field error and
+    recovery code copy, recovery flow, guest prompt and settings, profile and
+    logout/logout-all, delete confirmation with exact user ID and API error,
+    history guest prompt, summary/list/load more/detail sheet, empty state and
+    retry, detail error retry.
+- **Files:** `apps/web/src/lib/account/{client,errors,useAccountSession,index}.ts`,
+  `apps/web/src/components/account/{AccountDisabled,GuestProfileCard,AuthExperience,MeExperience,HistoryExperience}.tsx`,
+  `apps/web/src/components/account/account.test.tsx`,
+  `apps/web/src/components/SiteFooter.tsx`,
+  `apps/web/src/app/{login,me}/page.tsx`, `apps/web/src/app/me/matches/page.tsx`,
+  `apps/web/src/app/layout.tsx`,
+  `apps/web/src/lib/i18n/messages/{account,bn,en}.ts`,
+  `apps/web/src/lib/format.ts`.
+- **Checks:**
+  - `corepack pnpm lint` — passed.
+  - `corepack pnpm typecheck` — passed.
+  - `corepack pnpm test` — passed (100 web tests; 14 new account/history tests).
+  - `corepack pnpm --filter @dmk/web build` — passed; `/login`, `/me` and
+    `/me/matches` routes built.
 - **Result:** passed. Localhost visual review is done with the final
   verification commit.

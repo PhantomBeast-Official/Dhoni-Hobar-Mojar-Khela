@@ -6,6 +6,7 @@ import { I18nProvider } from "@/lib/i18n";
 import { Announcer } from "@/components/ui/Announcer";
 import { Emblem } from "@/components/ui/Emblem";
 import { LanguageToggle } from "@/components/LanguageToggle";
+import { SiteFooter } from "@/components/SiteFooter";
 
 export const metadata: Metadata = {
   title: {
@@ -64,6 +65,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </header>
             <div id="main" tabIndex={-1} className="mx-auto max-w-[1440px] px-4 pb-16 sm:px-6">
               {children}
+              <SiteFooter />
             </div>
           </Announcer>
         </I18nProvider>

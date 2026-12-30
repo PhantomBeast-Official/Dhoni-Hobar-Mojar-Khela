@@ -1,6 +1,8 @@
+import { accountEn } from "./account";
 import type { MessageKey } from "./bn";
 
 export const en: Record<MessageKey, string> = {
+  ...accountEn,
   "app.name": "ধনী হবার মজার খেলা",
   "app.tagline": "Fun game, serious deals.",
   "app.supporting": "Buy land. Build a city. Get rich the fun way.",

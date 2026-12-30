@@ -32,3 +32,14 @@ export function formatSeconds(seconds: number, locale: Locale): string {
   const text = locale === "bn" ? toBanglaDigits(String(safe)) : String(safe);
   return locale === "bn" ? `${text} সে.` : `${text}s`;
 }
+
+/** Short date text `31/12/2026` with one digit system. */
+export function formatDate(value: number | string, locale: Locale): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const year = String(date.getFullYear());
+  const text = `${day}/${month}/${year}`;
+  return locale === "bn" ? toBanglaDigits(text) : text;
+}
