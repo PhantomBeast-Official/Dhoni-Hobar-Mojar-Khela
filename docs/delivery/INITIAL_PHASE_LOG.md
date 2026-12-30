@@ -26,7 +26,7 @@ merged into `development` until the owner completes review.
 | 14 | `feat(web-table-mobile-016)` | `feat/web-table-mobile-016` | done |
 | 15 | `feat(web-deed-assets-ledger-017)` | `feat/web-deed-assets-ledger-017` | done |
 | 16 | `feat(web-auction-trade-sheets-018)` | `feat/web-auction-trade-sheets-018` | done |
-| 17 | `feat(web-practice-mode-019)` | `feat/web-practice-mode-019` | pending |
+| 17 | `feat(web-practice-mode-019)` | `feat/web-practice-mode-019` | done |
 | 18 | `feat(web-account-history-020)` | `feat/web-account-history-020` | pending |
 | 19 | `feat(web-room-integration-021)` | `feat/web-room-integration-021` | pending |
 
@@ -647,5 +647,60 @@ merged into `development` until the owner completes review.
     leader/passed states, trade compose + validations, incoming accept/reject,
     prefilled counter, counter-once + proposer cancel).
   - `corepack pnpm --filter @dmk/web build` — passed.
+- **Result:** passed. Localhost visual review is done with the final
+  verification commit.
+
+---
+
+## 17 · `feat(web-practice-mode-019)`
+
+- **Original branch:** `feat/web-practice-mode-019`
+- **Roadmap:** 19
+- **Changes:**
+  - Local practice engine in `lib/local/localGame.ts`: creates a seeded
+    engine match (human on seat 0, bots on seats 1–3), runs bot turns and
+    decisions through the shared engine and bots packages, and returns a
+    snapshot with the public game state, seats and the new event batch. The
+    snapshot never contains the deck order. Bot names and tokens are fixed per
+    seat; the human uses the guest profile name and token.
+  - Web Worker wrapper (`workers/localEngine.worker.ts`) keeps the engine off
+    the main thread, with a direct main-thread fallback when `Worker` is not
+    available. `useLocalGame` starts a match, sends table commands, maps engine
+    errors to friendly Bangla/English text (`localErrors.ts`) and resets to
+    setup.
+  - `/play/local` page (`PracticeExperience`): setup card with player count
+    (2–4), bot level (easy/balanced), rounds (10/15/unlimited), guest name and
+    token summary, start button and a practice note. Playing view reuses
+    `GameTable` with `buildLocalTableModel`, a tutorial button and the same
+    sheets and action dock as the online table.
+  - Tutorial sheet (`TutorialSheet`): four steps (board, dice, buy/auction,
+    assets/ledger/rules/jail), step dots, back/next/finish/skip. It opens on
+    the first practice visit and the choice is stored in `dmk.tutorialDone`.
+  - Result sheet (`ResultSheet`): opens when the practice game ends, shows the
+    winner (or no winner), rounds played and standings sorted by net worth
+    with cash and turns, plus Play again (same setup) and New setup.
+  - Practice results are not saved. Added Bangla and English practice,
+    tutorial and result strings.
+  - Added Playwright config and `e2e/practice.spec.ts`: tutorial steps, start
+    a practice match, first roll, buy land, end turn, bot reply.
+- **Files:** `apps/web/src/app/play/local/page.tsx`,
+  `apps/web/src/components/practice/{PracticeExperience,TutorialSheet,ResultSheet}.tsx`,
+  `apps/web/src/components/practice/practice.test.tsx`,
+  `apps/web/src/lib/local/{localGame,localErrors,useLocalGame}.ts`,
+  `apps/web/src/workers/localEngine.worker.ts`,
+  `apps/web/src/lib/i18n/messages/{bn,en}.ts`, `playwright.config.ts`,
+  `e2e/practice.spec.ts`, `package.json`, `pnpm-lock.yaml`.
+- **Checks:**
+  - `corepack pnpm lint` — passed.
+  - `corepack pnpm typecheck` — passed.
+  - `corepack pnpm test` — passed (86 web tests; 9 new practice tests: local
+    seats, deterministic snapshot, human roll + bot replies, stale command and
+    error text, full match to game over, tutorial first visit/steps/skip,
+    no auto-open after finish, setup → table → dice roll, result sheet
+    standings + buttons).
+  - `corepack pnpm --filter @dmk/web build` — passed; `/play/local` route
+    built.
+  - `corepack pnpm exec playwright test` — passed (1 e2e test; 5/5 repeat
+    runs), run with user-space libs and fonts in the sandbox.
 - **Result:** passed. Localhost visual review is done with the final
   verification commit.
