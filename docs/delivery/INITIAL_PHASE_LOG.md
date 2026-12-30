@@ -28,7 +28,7 @@ merged into `development` until the owner completes review.
 | 16 | `feat(web-auction-trade-sheets-018)` | `feat/web-auction-trade-sheets-018` | done |
 | 17 | `feat(web-practice-mode-019)` | `feat/web-practice-mode-019` | done |
 | 18 | `feat(web-account-history-020)` | `feat/web-account-history-020` | done |
-| 19 | `feat(web-room-integration-021)` | `feat/web-room-integration-021` | pending |
+| 19 | `feat(web-room-integration-021)` | `feat/web-room-integration-021` | done |
 
 ---
 
@@ -760,5 +760,59 @@ merged into `development` until the owner completes review.
   - `corepack pnpm test` — passed (100 web tests; 14 new account/history tests).
   - `corepack pnpm --filter @dmk/web build` — passed; `/login`, `/me` and
     `/me/matches` routes built.
+- **Result:** passed. Localhost visual review is done with the final
+  verification commit.
+
+
+---
+
+## 19 · `feat(web-room-integration-021)`
+
+- **Original branch:** `feat/web-room-integration-021`
+- **Roadmap:** 21
+- **Changes:**
+  - Live room client: `useRoomConnection` (with `room` code helpers, seat-token
+    storage, error mapping and an ack wrapper over `socket.io-client`). It
+    handles preview, stored-token resume, join, spectator join, lobby actions,
+    game commands with sequence numbers and roll nonces, event de-duplication,
+    reconnect banner and rejoin, pause/resume, host replace-bot, rematch,
+    replaced-tab takeover and closed-room states.
+  - `/r/new`: creates a room with the saved guest name, stores the seat token
+    and routes to `/r/<CODE>`. Shows retry on network or server errors.
+  - `/r/<CODE>`: preview card with room settings, join and spectator options,
+    closed notice, lobby wired to the live room, table through `GameTable` and
+    `buildOnlineTableModel`, spectator read-only notice, reconnect banner and a
+    saved-result toast for logged-in players when accounts are on.
+  - Host controls in `GameTable`: pause and resume, plus a replace-bot action
+    for idle human seats (`idle`/`clockExpiries` mapped from room seats).
+  - Next.js `/api/:path*` rewrite to the realtime server, so the account client
+    uses same-origin requests and cookies. Room strings added in Bangla and
+    English (`messages/room.ts`).
+  - Tests: `room.test.tsx` covers code/format helpers, storage, error mapping,
+    room creation and retry, preview/join/spectator, name validation, room
+    errors, host start and roll payloads, event feed, pause/resume and
+    replace-bot payloads, hidden controls for non-hosts, token resume and
+    reconnect, replaced/closed events, rematch, and the saved-result toast.
+  - E2E: `e2e/room.spec.ts` runs two browser contexts against the real
+    realtime server and Playwright config starts both servers. It covers create,
+    join, ready, start, shared roll feed, pause/resume and guest reload resume.
+- **Files:** `apps/web/src/lib/room/{codes,storage,errors,socket,useRoomConnection,index}.ts`,
+  `apps/web/src/components/room/{CreateRoomExperience,RoomExperience}.tsx`,
+  `apps/web/src/components/room/room.test.tsx`,
+  `apps/web/src/app/r/new/page.tsx`, `apps/web/src/app/r/[code]/page.tsx`,
+  `apps/web/src/lib/i18n/messages/room.ts`,
+  `apps/web/src/lib/i18n/messages/{bn,en}.ts`,
+  `apps/web/src/components/table/GameTable.tsx`,
+  `apps/web/src/lib/table/model.ts`, `apps/web/next.config.ts`,
+  `apps/web/src/lib/account/client.ts`, `apps/web/package.json`,
+  `e2e/room.spec.ts`, `playwright.config.ts`.
+- **Checks:**
+  - `corepack pnpm lint` — passed.
+  - `corepack pnpm typecheck` — passed.
+  - `corepack pnpm test` — passed (115 web tests; 15 new room tests; 290 in repo).
+  - `corepack pnpm --filter @dmk/web build` — passed; `/r/new` and `/r/[code]`
+    routes built.
+  - `corepack pnpm exec playwright test` — passed (2 tests: practice and the
+    two-context room flow against the real realtime server).
 - **Result:** passed. Localhost visual review is done with the final
   verification commit.

@@ -163,9 +163,7 @@ async function request<T>(baseUrl: string, path: string, init: RequestInit = {})
 }
 
 /** Browser client for the account and history HTTP routes. Cookies stay HttpOnly on the API origin. */
-export function createAccountClient(
-  baseUrl: string = process.env.NEXT_PUBLIC_REALTIME_URL ?? DEFAULT_REALTIME_URL,
-): AccountClient {
+export function createAccountClient(baseUrl = ""): AccountClient {
   const root = baseUrl.replace(/\/+$/, "");
   return {
     async signup(input) {

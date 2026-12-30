@@ -1,7 +1,9 @@
 import { accountBn } from "./account";
+import { roomBn } from "./room";
 
 export const bn = {
   ...accountBn,
+  ...roomBn,
   "app.name": "ধনী হবার মজার খেলা",
   "app.tagline": "মজার খেলা, সিরিয়াস লেনদেন।",
   "app.supporting": "জমি কিনুন। শহর গড়ুন। মজায় ধনী হোন।",

@@ -25,6 +25,8 @@ export interface TablePlayer {
   isHost: boolean;
   connected: boolean;
   roomSeat: number | null;
+  idle?: boolean;
+  clockExpiries?: number;
 }
 
 export interface TableModel {
@@ -110,6 +112,8 @@ export function buildOnlineTableModel(
       isHost: seat?.isHost ?? false,
       connected: seat?.connected ?? false,
       roomSeat,
+      idle: seat?.idle ?? false,
+      clockExpiries: seat?.clockExpiries ?? 0,
     };
   });
   return {

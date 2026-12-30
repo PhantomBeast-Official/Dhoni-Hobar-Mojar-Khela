@@ -32,6 +32,9 @@ export interface GameTableProps {
   eventBatchId?: number;
   onRematch?: () => void;
   onLeave?: () => void;
+  onPause?: () => void;
+  onResume?: () => void;
+  onReplaceBot?: (roomSeat: number) => void;
   headerExtra?: ReactNode;
 }
 
@@ -44,6 +47,9 @@ export function GameTable({
   eventBatchId,
   onRematch,
   onLeave,
+  onPause,
+  onResume,
+  onReplaceBot,
   headerExtra,
 }: GameTableProps) {
   const { t, locale } = useI18n();
@@ -97,6 +103,11 @@ export function GameTable({
         })
       : t("table.roundUnlimited", { current: formatNumber(game.round, locale) });
 
+  const idleHumans =
+    model.isHost && model.youRole === "player" && game.phase !== "over" && onReplaceBot
+      ? model.players.filter((player) => !player.isBot && player.idle === true)
+      : [];
+
   const headerButton = (key: MessageKey, icon: IconName, onClick: () => void) => (
     <button
       key={key}
@@ -141,6 +152,33 @@ export function GameTable({
           {headerButton("ledger.button", "deed", () => setLedgerOpen(true))}
           {headerButton("rules.button", "leaf", () => setRulesOpen(true))}
           {headerButton("jail.button", "key", () => setJailOpen(true))}
+          {model.youRole === "player" &&
+          model.isHost &&
+          game.phase !== "over" &&
+          onPause &&
+          onResume ? (
+            model.paused ? (
+              <button
+                type="button"
+                data-testid="host-resume"
+                onClick={onResume}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-btn border border-green bg-green-soft px-3 text-sm font-semibold text-green shadow-soft hover:bg-green-soft/70"
+              >
+                <Icon name="play" size={16} />
+                {t("room.resume")}
+              </button>
+            ) : (
+              <button
+                type="button"
+                data-testid="host-pause"
+                onClick={onPause}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-btn border border-line bg-surface px-3 text-sm font-semibold text-ink shadow-soft hover:bg-soft"
+              >
+                <Icon name="pause" size={16} className="text-green" />
+                {t("room.pause")}
+              </button>
+            )
+          ) : null}
           {onLeave ? (
             <button
               type="button"
@@ -160,6 +198,29 @@ export function GameTable({
         >
           {error}
         </p>
+      ) : null}
+
+      {idleHumans.length > 0 ? (
+        <div
+          data-testid="host-controls"
+          className="flex flex-wrap items-center gap-2 rounded-2xl border border-amber/50 bg-cream px-4 py-3"
+        >
+          <Chip tone="amber">
+            <Icon name="users" size={15} />
+            {t("room.hostControls")}
+          </Chip>
+          {idleHumans.map((player) => (
+            <button
+              key={player.seat}
+              type="button"
+              disabled={pending}
+              onClick={() => onReplaceBot?.(player.roomSeat ?? player.seat)}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-btn border border-line bg-surface px-3 text-sm font-semibold text-ink shadow-soft hover:bg-soft disabled:opacity-55"
+            >
+              {t("room.replaceBotLabel", { name: player.name })}
+            </button>
+          ))}
+        </div>
       ) : null}
 
       <div className="table-shell grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
