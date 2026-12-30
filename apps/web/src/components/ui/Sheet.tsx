@@ -90,21 +90,21 @@ export function Sheet({
         aria-modal="true"
         aria-labelledby={headingId}
         tabIndex={-1}
-        className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-sheet border border-line bg-surface p-5 shadow-soft outline-none sm:rounded-sheet sm:p-6"
+        className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-sheet border border-line bg-surface p-5 shadow-float outline-none sm:rounded-sheet sm:p-6"
       >
         <div
           className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line sm:hidden"
           aria-hidden="true"
         />
-        <div className="mb-4 flex items-start justify-between gap-4">
-          <h2 id={headingId} className="text-xl font-bold text-ink">
+        <div className="mb-4 flex items-start justify-between gap-4 border-b border-line/70 pb-3">
+          <h2 id={headingId} className="text-xl font-extrabold text-ink sm:text-2xl">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label={closeLabel}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-soft text-ink hover:bg-line"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-soft text-ink ring-1 ring-line transition-colors hover:bg-line"
           >
             <svg
               width="20"
@@ -121,7 +121,9 @@ export function Sheet({
           </button>
         </div>
         <div className="text-base text-ink">{children}</div>
-        {footer ? <div className="mt-6 flex flex-wrap justify-end gap-3">{footer}</div> : null}
+        {footer ? (
+          <div className="mt-6 flex flex-wrap justify-end gap-3 border-t border-line/70 pt-4">{footer}</div>
+        ) : null}
       </div>
     </div>,
     document.body,

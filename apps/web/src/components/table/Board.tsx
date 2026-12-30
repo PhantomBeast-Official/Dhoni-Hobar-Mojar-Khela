@@ -60,7 +60,7 @@ export function Board({
     <div
       role="grid"
       aria-label={t("table.boardLabel")}
-      className="board-grid grid aspect-square w-full grid-cols-11 grid-rows-11 gap-[2px] rounded-[24px] border-[6px] border-board-frame bg-board-frame p-[2px] shadow-soft"
+      className="board-grid board-frame grid aspect-square w-full grid-cols-11 grid-rows-11 gap-[2px] rounded-[26px] border-[5px] border-board-frame p-[4px] shadow-float sm:border-[6px]"
       data-testid="board"
     >
       {TILES.map((tile) => {
@@ -102,7 +102,7 @@ export function Board({
       })}
       <div
         style={{ gridRow: "2 / span 9", gridColumn: "2 / span 9" }}
-        className="relative flex min-h-0 min-w-0 items-center justify-center overflow-hidden rounded-2xl border border-line/70 bg-cream p-2 sm:p-4"
+        className="relative flex min-h-0 min-w-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-amber/35 bg-cream p-2 shadow-[inset_0_2px_10px_rgba(106,70,0,0.08)] sm:p-4"
         data-testid="board-center"
       >
         {center}

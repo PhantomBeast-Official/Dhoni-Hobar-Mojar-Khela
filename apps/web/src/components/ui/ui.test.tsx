@@ -193,12 +193,27 @@ describe("visual primitives", () => {
     expect(new Set(TOKENS.map((token) => token.color)).size).toBe(6);
   });
 
-  it("labels tokens by name, not by colour alone", () => {
+  it("labels tokens by name, not by colour alone, and draws a vector mark", () => {
     render(<TokenBadge tokenId="rickshaw" showLabel />);
     expect(screen.getByRole("img", { name: "রিকশা" })).toBeInTheDocument();
     expect(screen.getByText("রিকশা")).toBeInTheDocument();
     const shape = document.querySelector('[data-shape="circle"]');
     expect(shape).not.toBeNull();
-    expect(shape).toHaveTextContent("রি");
+    expect(shape).toHaveAttribute("data-glyph", "rickshaw");
+    expect(shape?.querySelector("svg")).not.toBeNull();
+    expect(shape).toHaveTextContent("");
+  });
+
+  it("draws every token with its own vector mark instead of text letters", () => {
+    const { container } = render(
+      <div>
+        {TOKENS.map((token) => (
+          <TokenBadge key={token.id} tokenId={token.id} />
+        ))}
+      </div>,
+    );
+    const marks = container.querySelectorAll("[data-glyph] svg");
+    expect(marks).toHaveLength(6);
+    expect(container.textContent?.trim()).toBe("");
   });
 });

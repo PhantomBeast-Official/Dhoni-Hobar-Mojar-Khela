@@ -44,14 +44,16 @@ export function DieFace({ value, locale, rolling = false, emptyLabel }: DieFaceP
       role="img"
       aria-label={label}
       className={cn(
-        "relative inline-flex h-14 w-14 shrink-0 rounded-2xl border-2 border-amber bg-cream shadow-soft",
+        "relative inline-flex h-14 w-14 shrink-0 rounded-2xl border-2 border-amber bg-[radial-gradient(circle_at_32%_28%,#ffffff_0%,#fff8ec_72%)] shadow-[0_3px_0_rgba(177,130,28,0.35),0_10px_18px_-10px_rgba(16,35,27,0.35)]",
         rolling && "dice-rolling",
       )}
     >
       <span className="grid h-full w-full grid-cols-3 grid-rows-3 p-2" aria-hidden="true">
         {Array.from({ length: 9 }, (_, index) => (
           <span key={index} className="flex items-center justify-center">
-            {pips.includes(index) ? <span className="h-2 w-2 rounded-full bg-brand-red" /> : null}
+            {pips.includes(index) ? (
+              <span className="h-2 w-2 rounded-full bg-brand-red shadow-[inset_0_-1px_1px_rgba(0,0,0,0.18)]" />
+            ) : null}
           </span>
         ))}
       </span>
@@ -80,7 +82,10 @@ export function DiceTray({ dice, rolling = false, commitment = null }: DiceTrayP
     : null;
   const shortHash = commitment ? commitment.slice(0, 8) : null;
   return (
-    <div className="flex flex-col items-center gap-1.5" data-testid="dice-tray">
+    <div
+      className="flex flex-col items-center gap-1.5 rounded-2xl bg-green-soft/60 px-3 py-2 ring-1 ring-green/10"
+      data-testid="dice-tray"
+    >
       <div className="flex items-center gap-2.5">
         <DieFace value={dice?.d1 ?? 0} locale={locale} rolling={rolling} />
         <DieFace value={dice?.d2 ?? 0} locale={locale} rolling={rolling} />

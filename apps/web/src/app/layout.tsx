@@ -1,11 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import Link from "next/link";
 import "./globals.css";
 import { I18nProvider } from "@/lib/i18n";
 import { Announcer } from "@/components/ui/Announcer";
-import { Emblem } from "@/components/ui/Emblem";
-import { LanguageToggle } from "@/components/LanguageToggle";
+import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 
 export const metadata: Metadata = {
@@ -32,6 +30,22 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="bn">
+      <head>
+        <link
+          rel="preload"
+          href="/fonts/anek-bangla-bengali-var.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          href="/fonts/dm-sans-latin-var.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body className="font-bangla antialiased">
         <I18nProvider>
           <Announcer>
@@ -41,28 +55,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             >
               মূল অংশে যান
             </a>
-            <header className="glass-bar sticky top-0 z-30 border-b border-line">
-              <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6">
-                <Link
-                  href="/"
-                  aria-label="ধনী হবার মজার খেলা — হোম"
-                  className="inline-flex min-h-11 items-center gap-3 rounded-full pr-2"
-                >
-                  <Emblem size={40} label="" />
-                  <span className="flex flex-col leading-none">
-                    <span className="text-base font-extrabold text-ink">ধনী হবার</span>
-                    <span className="mt-0.5 flex items-center gap-1 text-base font-extrabold text-red">
-                      <span
-                        className="inline-block h-1.5 w-1.5 rotate-45 bg-green"
-                        aria-hidden="true"
-                      />
-                      মজার খেলা
-                    </span>
-                  </span>
-                </Link>
-                <LanguageToggle />
-              </div>
-            </header>
+            <SiteHeader />
             <div id="main" tabIndex={-1} className="mx-auto max-w-[1440px] px-4 pb-16 sm:px-6">
               {children}
               <SiteFooter />

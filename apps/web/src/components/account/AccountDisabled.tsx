@@ -10,12 +10,12 @@ import { useI18n } from "@/lib/i18n";
 export function AccountDisabled() {
   const { t } = useI18n();
   return (
-    <Card tone="cream" className="border-amber/50" data-testid="account-disabled">
+    <Card tone="cream" className="hero-card mt-6 border-amber/50 p-6 sm:p-8" data-testid="account-disabled">
       <Chip tone="amber">
         <Icon name="clock" size={16} />
         {t("account.eyebrow")}
       </Chip>
-      <h2 className="mt-3 text-2xl font-extrabold text-ink">{t("account.disabledTitle")}</h2>
+      <h2 className="mt-4 text-2xl font-extrabold text-ink sm:text-3xl">{t("account.disabledTitle")}</h2>
       <p className="mt-2 max-w-2xl text-base text-ink">{t("account.disabledBody")}</p>
       <p className="mt-2 max-w-2xl text-sm text-muted">{t("account.disabledHint")}</p>
       <div className="mt-4 flex flex-wrap gap-3">

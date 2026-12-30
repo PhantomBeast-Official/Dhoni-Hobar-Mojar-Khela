@@ -2,9 +2,10 @@
 
 *Branch: `Development/Initial-Phase` · Base: `development` at `cb2dddd` · Started 2026-12-29*
 
-This file is the written proof record for the 19 planned jobs (roadmap 3–21). Each commit
-adds one entry with its original branch keyword, scope, files, checks and result. Nothing is
-merged into `development` until the owner completes review.
+This file is the written proof record for the 19 planned jobs (roadmap 3–21) plus the
+follow-up UI polish commit 22. Each commit adds one entry with its original branch keyword,
+scope, files, checks and result. Nothing is merged into `development` until the owner
+completes review.
 
 ## Commit map
 
@@ -29,6 +30,7 @@ merged into `development` until the owner completes review.
 | 17 | `feat(web-practice-mode-019)` | `feat/web-practice-mode-019` | done |
 | 18 | `feat(web-account-history-020)` | `feat/web-account-history-020` | done |
 | 19 | `feat(web-room-integration-021)` | `feat/web-room-integration-021` | done |
+| 20 | `feat(web-ui-polish-022)` | `feat/web-ui-polish-022` | done |
 
 ---
 
@@ -816,3 +818,69 @@ merged into `development` until the owner completes review.
     two-context room flow against the real realtime server).
 - **Result:** passed. Localhost visual review is done with the final
   verification commit.
+
+---
+
+## 20 · `feat(web-ui-polish-022)`
+
+- **Original branch:** `feat/web-ui-polish-022`
+- **Roadmap:** 22 (follow-up UI research and polish)
+- **Changes:**
+  - Self-hosted the open-licence brand fonts under `apps/web/public/fonts`
+    (Anek Bangla variable Bengali + Latin, DM Sans variable Latin, Tiro Bangla
+    Bengali) and loaded them with `@font-face`, unicode-range subsets and
+    preload links. Earlier screens fell back to an unloaded system font.
+  - Reworked the visual system: richer mint canvas and card shadows, stronger
+    type scale and line height, rounded icon medallions, accent section rules,
+    sticky glass header with desktop navigation, and a grouped footer.
+  - Expanded the original 24 px line icon family to cover navigation, account,
+    status and action concepts (home, arrows, lock, user, bot, settings,
+    trophy, crown, star, search, plus/minus, refresh, info, alert, login/logout,
+    mail, sparkles, shield, calendar, list, wallet, chart, target, gift, share,
+    help).
+  - Replaced text-letter token badges with original vector marks for all six
+    tokens (rickshaw, boat, tiger, hilsa, shapla, jackfruit) inside the existing
+    unique shapes and colours. Removed letter badges from board tiles and deed
+    headers; group colour bands and dots now carry the identifier.
+  - Fixed board tile tint compositing so group colours blend over white, not
+    over the dark board frame; tiles now show clear pastel fills, icon plates,
+    strong names and prices, and readable owner/token markers. Polished the
+    board frame, centre panel, dice tray, action dock heading and table toolbar.
+  - Reworked the home hero, token chooser, entry cards, rule cards and rules
+    sheet with icon medallions and stronger hierarchy. Updated buttons, cards,
+    chips, inputs and sheets for consistent focus, borders and shadows.
+  - Updated `ui.test.tsx` to assert vector token marks instead of text letters.
+  - Fixed a flaky realtime test: the fake clock never refilled the per-minute
+    preview/join limiter, so long games could get `RATE_LIMITED` in the
+    two-human match loop. The game test server now sets high rate limits;
+    socket rate-limit tests keep the defaults.
+  - Fixed the GitHub Actions checkout failure: this repo uses SHA-256 Git
+    object hashes, and `actions/checkout@v4` cannot fetch a SHA-256 commit.
+    The workflow now uses `actions/checkout@v6.0.3`, which has the SHA-256
+    init fix.
+- **Files:** `.github/workflows/ci.yml`, `apps/realtime/src/game.test.ts`,
+  `apps/web/public/fonts/*.woff2`, `apps/web/src/app/globals.css`,
+  `apps/web/src/app/layout.tsx`, `apps/web/src/components/SiteHeader.tsx`,
+  `apps/web/src/components/SiteFooter.tsx`,
+  `apps/web/src/components/ui/{Icon,TokenBadge,Button,Card,Chip,Sheet,TextField}.tsx`,
+  `apps/web/src/components/ui/ui.test.tsx`,
+  `apps/web/src/components/home/HomeExperience.tsx`,
+  `apps/web/src/components/account/{AccountDisabled,GuestProfileCard}.tsx`,
+  `apps/web/src/components/table/{Board,BoardTile,DiceTray,DeedSheet,ActionDock,GameTable}.tsx`,
+  `docs/delivery/INITIAL_PHASE_LOG.md`.
+- **Checks:**
+  - `corepack pnpm lint` — passed.
+  - `corepack pnpm typecheck` — passed.
+  - `corepack pnpm test` — passed (30 files, 291 tests).
+  - `apps/realtime/src/game.test.ts` repeated 40 times — passed with 0 failures.
+  - CI-equivalent local run — `pnpm install --frozen-lockfile`, `pnpm lint`,
+    `pnpm typecheck`, `pnpm test`, `pnpm build` all passed.
+  - `corepack pnpm --filter @dmk/web build` — passed; all routes built.
+  - `corepack pnpm exec playwright test e2e/practice.spec.ts e2e/room.spec.ts` —
+    passed (2 tests).
+  - Temporary Playwright UI review at 1440 px and 390 px checked home, practice,
+    login, me, matches, room error, lobby and table (desktop host plus mobile
+    player): fonts loaded (`Anek Bangla` and `DM Sans` active), no horizontal
+    overflow, live socket room flow passed. Review screenshots are kept outside
+    the repo in `verification/ui2/`; temporary specs were removed.
+- **Result:** passed. Not pushed to `development`; owner review is next.

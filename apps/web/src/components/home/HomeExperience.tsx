@@ -76,6 +76,12 @@ export function HomeExperience() {
     { title: t("home.rule3Title"), body: t("home.rule3Body"), icon: "house" as const },
     { title: t("home.rule4Title"), body: t("home.rule4Body"), icon: "key" as const },
   ];
+  const ruleTones = [
+    { tile: "bg-green-soft text-green", edge: "border-t-green" },
+    { tile: "bg-amber-soft text-[#8a5a00]", edge: "border-t-amber" },
+    { tile: "bg-[#e4f2f8] text-lagoon", edge: "border-t-lagoon" },
+    { tile: "bg-red-soft text-red", edge: "border-t-red" },
+  ] as const;
 
   return (
     <main className="flex flex-col gap-10 pt-6 sm:gap-14 sm:pt-10">
@@ -87,84 +93,104 @@ export function HomeExperience() {
             {t("home.eyebrow")}
           </Chip>
           <div>
-            <h1 className="text-4xl font-extrabold leading-tight sm:text-5xl">{t("home.title")}</h1>
-            <p className="mt-3 text-xl font-bold text-green sm:text-2xl">{t("app.tagline")}</p>
-            <p className="mt-3 max-w-xl text-lg text-ink">{t("home.lead")}</p>
-            <p className="mt-2 max-w-xl text-muted">{t("home.guestLine")}</p>
+            <h1 className="text-[2.55rem] font-extrabold leading-[1.12] text-ink sm:text-5xl lg:text-[3.75rem]">
+              {t("home.title")}
+            </h1>
+            <p className="mt-4 inline-flex flex-wrap items-center gap-2 text-lg font-bold text-green sm:text-xl">
+              <span className="inline-block h-1.5 w-8 rounded-full bg-amber" aria-hidden="true" />
+              {t("app.tagline")}
+            </p>
+            <p className="mt-3 max-w-xl text-lg font-medium leading-relaxed text-ink">
+              {t("home.lead")}
+            </p>
+            <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted">
+              {t("home.guestLine")}
+            </p>
           </div>
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <Button variant="brand" size="lg" onClick={goCreate} fullWidth>
+            <Button
+              variant="brand"
+              size="lg"
+              onClick={goCreate}
+              fullWidth
+              className="whitespace-nowrap px-5 text-base sm:px-6 sm:text-[17px]"
+            >
               <Icon name="users" size={20} />
               {t("home.ctaFriends")}
             </Button>
-            <Button variant="primary" size="lg" onClick={goLocal} fullWidth>
+            <Button
+              variant="primary"
+              size="lg"
+              onClick={goLocal}
+              fullWidth
+              className="whitespace-nowrap px-5 text-base sm:px-6 sm:text-[17px]"
+            >
               <Icon name="dice" size={20} />
               {t("home.ctaLocal")}
             </Button>
           </div>
           <ul className="flex flex-wrap gap-2">
-            <li>
-              <Chip>
-                <Icon name="users" size={15} /> {t("home.metaPlayers")}
-              </Chip>
-            </li>
-            <li>
-              <Chip>
-                <Icon name="clock" size={15} /> {t("home.metaRounds")}
-              </Chip>
-            </li>
-            <li>
-              <Chip>
-                <Icon name="check" size={15} /> {t("home.metaDownload")}
-              </Chip>
-            </li>
-            <li>
-              <Chip>
-                <Icon name="leaf" size={15} /> {t("home.metaGuest")}
-              </Chip>
-            </li>
+            {[
+              { icon: "users" as const, label: t("home.metaPlayers") },
+              { icon: "clock" as const, label: t("home.metaRounds") },
+              { icon: "check" as const, label: t("home.metaDownload") },
+              { icon: "shield" as const, label: t("home.metaGuest") },
+            ].map((item) => (
+              <li key={item.label}>
+                <Chip className="border-line/80 bg-surface/85 text-ink shadow-[0_1px_2px_rgba(16,35,27,0.04)] backdrop-blur">
+                  <Icon name={item.icon} size={15} className="text-green" />
+                  {item.label}
+                </Chip>
+              </li>
+            ))}
           </ul>
         </div>
 
-        <Card tone="cream" className="relative overflow-hidden border-amber/40 p-6 sm:p-8">
+        <Card tone="cream" className="hero-card relative overflow-hidden border-amber/40 p-6 shadow-float sm:p-8">
           <div
-            className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-amber/20"
+            className="absolute -right-14 -top-14 h-48 w-48 rounded-full border-[18px] border-amber/15"
             aria-hidden="true"
           />
           <div
-            className="absolute -bottom-12 -left-8 h-44 w-44 rounded-full bg-green-soft"
+            className="absolute -bottom-16 -left-10 h-52 w-52 rounded-full bg-green/10"
+            aria-hidden="true"
+          />
+          <div
+            className="absolute right-8 top-8 h-2.5 w-2.5 rotate-45 rounded-[2px] bg-brand-red/70"
             aria-hidden="true"
           />
           <div className="relative flex flex-col items-center gap-5 text-center">
-            <Emblem size={128} />
+            <div className="relative rounded-full bg-surface/80 p-3 shadow-soft ring-1 ring-amber/30">
+              <Emblem size={124} />
+            </div>
             <div className="grid w-full grid-cols-3 gap-2">
               {TOKENS.map((token) => (
                 <div
                   key={token.id}
-                  className="flex items-center justify-center gap-2 rounded-2xl border border-line/70 bg-surface/80 px-2 py-2.5"
+                  className="flex items-center justify-center gap-2 rounded-2xl border border-line/70 bg-surface/90 px-2 py-2.5 shadow-[0_1px_2px_rgba(16,35,27,0.04)]"
                 >
                   <TokenBadge tokenId={token.id} locale={locale} size="sm" showLabel />
                 </div>
               ))}
             </div>
-            <p className="font-serif-bn text-base text-ink">{t("app.supporting")}</p>
+            <p className="font-serif-bn text-lg leading-relaxed text-ink">
+              {t("app.supporting")}
+            </p>
           </div>
         </Card>
       </section>
 
       {/* Entry: guest profile, create and join */}
       <section id="entry" aria-labelledby="entry-title" className="scroll-mt-24">
-        <p className="text-sm font-semibold uppercase tracking-wide text-green">
-          {t("home.entryEyebrow")}
-        </p>
-        <h2 id="entry-title" className="mt-1 text-2xl font-bold sm:text-3xl">
+        <p className="eyebrow-line">{t("home.entryEyebrow")}</p>
+        <h2 id="entry-title" className="mt-2 text-2xl font-extrabold sm:text-3xl">
           {t("home.entryTitle")}
         </h2>
         <div className="mt-5 grid gap-5 lg:grid-cols-2">
           <Card>
             <div className="flex items-start gap-3">
-              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-green-soft text-green">
-                <Icon name="users" size={22} />
+              <span className="icon-medallion h-12 w-12 bg-green-soft text-green ring-1 ring-green/10">
+                <Icon name="users" size={23} />
               </span>
               <div>
                 <h3 className="text-xl font-bold">{t("profile.title")}</h3>
@@ -201,10 +227,10 @@ export function HomeExperience() {
                     <label
                       key={token.id}
                       className={cn(
-                        "flex min-h-12 cursor-pointer items-center gap-2 rounded-2xl border px-3 py-2 transition-colors",
+                        "flex min-h-12 cursor-pointer items-center gap-2 rounded-2xl border px-3 py-2 transition-all",
                         selected
-                          ? "border-green bg-green-soft"
-                          : "border-line bg-soft hover:border-green/50",
+                          ? "border-green bg-green-soft shadow-[0_0_0_3px_rgba(0,106,78,0.08)]"
+                          : "border-line bg-soft/60 hover:border-green/50 hover:bg-surface",
                       )}
                     >
                       <input
@@ -237,8 +263,8 @@ export function HomeExperience() {
           <div className="flex flex-col gap-5">
             <Card className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">
-                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-soft text-ink">
-                  <Icon name="deed" size={22} />
+                <span className="icon-medallion h-12 w-12 bg-amber-soft text-[#8a5a00] ring-1 ring-amber/25">
+                  <Icon name="deed" size={23} />
                 </span>
                 <div>
                   <h3 className="text-xl font-bold">{t("home.createRoom")}</h3>
@@ -246,15 +272,15 @@ export function HomeExperience() {
                 </div>
               </div>
               <Button onClick={goCreate} className="shrink-0">
-                <Icon name="users" size={18} />
+                <Icon name="plus" size={18} />
                 {t("home.createRoom")}
               </Button>
             </Card>
 
             <Card>
               <div className="flex items-start gap-3">
-                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-green-soft text-green">
-                  <Icon name="key" size={22} />
+                <span className="icon-medallion h-12 w-12 bg-[#e4f2f8] text-lagoon ring-1 ring-lagoon/15">
+                  <Icon name="search" size={23} />
                 </span>
                 <div>
                   <h3 className="text-xl font-bold">{t("home.joinTitle")}</h3>
@@ -286,19 +312,23 @@ export function HomeExperience() {
                   }}
                 />
                 <Button type="submit" variant="secondary" className="w-full sm:mt-7 sm:w-auto">
+                  <Icon name="arrowRight" size={18} className="text-green" />
                   {t("home.joinButton")}
                 </Button>
               </form>
             </Card>
 
             <Card tone="soft" className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-ink">{t("app.tagline")}</p>
+              <p className="inline-flex items-center gap-2 text-sm font-semibold text-ink">
+                <Icon name="handshake" size={17} className="text-green" />
+                {t("app.tagline")}
+              </p>
               <Link
                 href="#rules"
-                className="inline-flex min-h-11 items-center gap-2 rounded-btn px-2 font-semibold text-green underline decoration-green/40 underline-offset-4 hover:decoration-green"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 text-sm font-bold text-green ring-1 ring-line transition-colors hover:bg-green-soft"
               >
                 {t("home.rules")}
-                <Icon name="deed" size={18} />
+                <Icon name="arrowRight" size={17} />
               </Link>
             </Card>
           </div>
@@ -307,32 +337,38 @@ export function HomeExperience() {
 
       {/* Quick rules */}
       <section id="rules" aria-labelledby="rules-title" className="scroll-mt-24">
-        <p className="text-sm font-semibold uppercase tracking-wide text-green">
-          {t("home.rulesEyebrow")}
-        </p>
-        <div className="mt-1 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
+        <p className="eyebrow-line">{t("home.rulesEyebrow")}</p>
+        <div className="mt-2 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
           <div>
-            <h2 id="rules-title" className="text-2xl font-bold sm:text-3xl">
+            <h2 id="rules-title" className="text-2xl font-extrabold sm:text-3xl">
               {t("home.rulesTitle")}
             </h2>
             <p className="mt-1 max-w-2xl text-muted">{t("home.rulesLead")}</p>
           </div>
-          <Button variant="ghost" onClick={() => setRulesOpen(true)}>
+          <Button variant="secondary" onClick={() => setRulesOpen(true)}>
+            <Icon name="deed" size={18} className="text-green" />
             {t("home.rulesOpen")}
+            <Icon name="arrowRight" size={16} className="text-green" />
           </Button>
         </div>
         <ol className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {rules.map((rule) => (
-            <li key={rule.title}>
-              <Card className="h-full">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-green-soft text-green">
-                  <Icon name={rule.icon} size={20} />
-                </span>
-                <h3 className="mt-3 text-lg font-bold">{rule.title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-ink">{rule.body}</p>
-              </Card>
-            </li>
-          ))}
+          {rules.map((rule, index) => {
+            const tone = ruleTones[index] ?? {
+              tile: "bg-green-soft text-green",
+              edge: "border-t-green",
+            };
+            return (
+              <li key={rule.title}>
+                <Card className={cn("h-full border-t-4", tone.edge)}>
+                  <span className={cn("icon-medallion h-11 w-11", tone.tile)}>
+                    <Icon name={rule.icon} size={22} />
+                  </span>
+                  <h3 className="mt-3 text-lg font-bold">{rule.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-ink">{rule.body}</p>
+                </Card>
+              </li>
+            );
+          })}
         </ol>
       </section>
 
@@ -355,12 +391,23 @@ export function HomeExperience() {
       >
         <p className="font-semibold">{t("home.rulesSheetIntro")}</p>
         <ol className="mt-4 flex flex-col gap-3">
-          {rules.map((rule) => (
-            <li key={rule.title} className="rounded-2xl bg-soft p-3">
-              <h3 className="font-bold text-ink">{rule.title}</h3>
-              <p className="text-sm text-ink">{rule.body}</p>
-            </li>
-          ))}
+          {rules.map((rule, index) => {
+            const tone = ruleTones[index] ?? {
+              tile: "bg-green-soft text-green",
+              edge: "border-t-green",
+            };
+            return (
+              <li key={rule.title} className="flex items-start gap-3 rounded-2xl bg-soft p-3">
+                <span className={cn("icon-medallion h-9 w-9", tone.tile)}>
+                  <Icon name={rule.icon} size={18} />
+                </span>
+                <span>
+                  <h3 className="font-bold text-ink">{rule.title}</h3>
+                  <p className="text-sm text-ink">{rule.body}</p>
+                </span>
+              </li>
+            );
+          })}
         </ol>
         <p className="mt-4 text-sm text-muted">{t("home.rulesSheetExtra")}</p>
       </Sheet>

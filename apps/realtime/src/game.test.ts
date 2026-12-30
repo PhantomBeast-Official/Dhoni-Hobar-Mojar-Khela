@@ -83,6 +83,8 @@ async function createGameServer(options: { flags?: FeatureFlags } = {}) {
     accounts: created.accounts,
     flags: created.flags,
     now,
+    // The fake clock does not refill the per-minute limiter between game steps.
+    rateLimits: { createPerMinute: 10_000, joinPerMinute: 10_000 },
     sweepIntervalMs: null,
     deadlineIntervalMs: null,
   });

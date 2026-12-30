@@ -19,7 +19,7 @@ export function Chip({ tone = "neutral", className, ...rest }: ChipProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-semibold",
+        "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-bold leading-snug",
         TONES[tone],
         className,
       )}

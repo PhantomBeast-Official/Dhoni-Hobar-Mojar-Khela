@@ -44,6 +44,18 @@ const TILE_ICONS: Record<string, IconName> = {
   gotojail: "key",
 };
 
+/** Mix a #RRGGBB colour with white so the tile stays opaque over the dark frame. */
+function tintHex(hex: string, amount: number): string {
+  const clean = hex.replace("#", "");
+  if (clean.length !== 6) return "#ffffff";
+  const channels = [0, 2, 4].map((start) => {
+    const value = Number.parseInt(clean.slice(start, start + 2), 16);
+    if (Number.isNaN(value)) return 255;
+    return Math.round(value * amount + 255 * (1 - amount));
+  });
+  return `rgb(${channels[0]} ${channels[1]} ${channels[2]})`;
+}
+
 const EDGE_BAND: Record<string, string> = {
   bottom: "bottom-0 inset-x-0 h-1.5",
   top: "top-0 inset-x-0 h-1.5",
@@ -69,11 +81,6 @@ export function BoardTile({
   const tile = TILES[tileId]!;
   const position = tileGridPosition(tileId);
   const group = tile.group ? GROUPS[tile.group] : null;
-  const groupMark = group
-    ? locale === "bn"
-      ? group.nameBn.slice(0, 2)
-      : group.nameEn.slice(0, 2)
-    : null;
   const label = describeTile({
     tileId,
     locale,
@@ -100,13 +107,18 @@ export function BoardTile({
       style={{
         gridRow: position.row,
         gridColumn: position.col,
-        backgroundColor: group ? `${group.color}12` : undefined,
+        backgroundColor: group ? tintHex(group.color, 0.13) : undefined,
       }}
       className={cn(
-        "relative flex min-h-0 min-w-0 flex-col items-center justify-center overflow-hidden rounded-[5px] border bg-surface p-[2px] text-center leading-none transition-shadow",
+        "relative flex min-h-0 min-w-0 flex-col items-center justify-center overflow-hidden rounded-[6px] border bg-surface p-[2px] text-center leading-none shadow-[0_1px_2px_rgba(16,35,27,0.06)] transition-all",
         "focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1",
-        selected ? "z-10 border-green ring-2 ring-green" : "border-line/80 hover:border-green/50",
+        selected
+          ? "z-10 border-green ring-2 ring-green"
+          : "border-line/80 hover:z-10 hover:border-green/60 hover:shadow-soft",
         moved && "ring-2 ring-amber",
+        tile.type === "go" && "bg-green-soft/70",
+        tile.type === "jail" && "bg-amber-soft/50",
+        tile.type === "gotojail" && "bg-red-soft/60",
       )}
     >
       {group ? (
@@ -117,36 +129,33 @@ export function BoardTile({
         />
       ) : null}
 
-      {group && groupMark ? (
+      {icon ? (
         <span
           aria-hidden="true"
-          className="absolute left-0.5 top-0.5 rounded-sm bg-white/90 px-0.5 text-[7px] font-bold text-ink"
+          className={cn(
+            "mb-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] bg-white/80 text-ink/75 shadow-[0_1px_1px_rgba(16,35,27,0.06)] sm:h-[18px] sm:w-[18px]",
+            tile.type === "go" && "bg-green-soft text-green",
+            tile.type === "gotojail" && "bg-red-soft text-red",
+            tile.type === "jail" && "bg-amber-soft text-ink",
+          )}
         >
-          {groupMark}
+          <Icon name={icon} size={12} />
         </span>
       ) : null}
 
-      {icon ? (
-        <Icon
-          name={icon}
-          size={14}
-          className={cn("mb-0.5 shrink-0", tile.type === "go" ? "text-green" : "text-ink/70")}
-        />
-      ) : null}
-
-      <span className="line-clamp-2 max-w-full break-words px-0.5 text-[8px] font-semibold text-ink sm:text-[9px] lg:text-[10px]">
+      <span className="line-clamp-2 max-w-full break-words px-0.5 text-[8px] font-bold leading-[1.2] text-ink sm:text-[9px] lg:text-[10px]">
         {name}
       </span>
 
       {tile.price !== undefined ? (
-        <span className="mt-0.5 text-[8px] font-bold text-muted sm:text-[9px]">
+        <span className="mt-0.5 text-[8px] font-extrabold text-green/90 sm:text-[9px]">
           {locale === "bn"
             ? `৳${priceText(tile.price, locale).replace(" টাকা", "")}`
             : `৳${tile.price}`}
         </span>
       ) : null}
       {tile.tax !== undefined ? (
-        <span className="mt-0.5 text-[8px] font-bold text-muted sm:text-[9px]">
+        <span className="mt-0.5 text-[8px] font-extrabold text-green/90 sm:text-[9px]">
           {locale === "bn"
             ? `৳${priceText(tile.tax, locale).replace(" টাকা", "")}`
             : `৳${tile.tax}`}

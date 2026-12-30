@@ -253,11 +253,14 @@ export function ActionDock({
     <section
       aria-labelledby="dock-title"
       aria-busy={pending || undefined}
-      className="rounded-card border border-line bg-surface p-4 shadow-soft"
+      className="rounded-card border border-line bg-surface p-4 shadow-float ring-1 ring-white/50"
       data-testid="action-dock"
     >
       <div className="mb-1 flex items-center justify-between gap-2">
-        <h2 id="dock-title" className="text-base font-bold">
+        <h2 id="dock-title" className="flex items-center gap-2 text-base font-extrabold">
+          <span className="icon-medallion h-7 w-7 bg-green-soft text-green">
+            <Icon name="target" size={16} />
+          </span>
           {t("table.yourMove")}
         </h2>
         {pending ? (

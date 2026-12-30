@@ -113,7 +113,7 @@ export function GameTable({
       key={key}
       type="button"
       onClick={onClick}
-      className="inline-flex min-h-11 items-center gap-1.5 rounded-btn border border-line bg-surface px-3 text-sm font-semibold text-ink shadow-soft hover:bg-soft"
+      className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-surface/90 px-3.5 text-sm font-bold text-ink shadow-[0_1px_2px_rgba(16,35,27,0.05)] backdrop-blur transition-colors hover:border-green/40 hover:bg-green-soft/60 hover:text-green"
     >
       <Icon name={icon} size={16} className="text-green" />
       {t(key)}
@@ -122,7 +122,7 @@ export function GameTable({
 
   return (
     <main className="flex flex-col gap-4 pb-48 pt-4 sm:pt-6 lg:pb-0" data-testid="game-table">
-      <header className="flex flex-wrap items-center justify-between gap-2">
+      <header className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-line/70 bg-surface/70 px-3 py-2.5 shadow-[0_1px_2px_rgba(16,35,27,0.04)] backdrop-blur">
         <div className="flex flex-wrap items-center gap-2">
           {model.roomCode ? (
             <Chip tone="green" className="room-code text-base">

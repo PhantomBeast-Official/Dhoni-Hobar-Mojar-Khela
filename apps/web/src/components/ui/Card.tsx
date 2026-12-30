@@ -17,7 +17,11 @@ const TONE: Record<CardTone, string> = {
 export function Card({ tone = "surface", className, ...rest }: CardProps) {
   return (
     <div
-      className={cn("rounded-card border border-line p-5 shadow-soft", TONE[tone], className)}
+      className={cn(
+        "rounded-card border border-line/90 p-5 shadow-soft ring-1 ring-white/40",
+        TONE[tone],
+        className,
+      )}
       {...rest}
     />
   );

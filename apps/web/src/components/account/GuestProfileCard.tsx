@@ -17,7 +17,12 @@ export function GuestProfileCard() {
 
   return (
     <Card data-testid="guest-profile-card">
-      <h2 className="text-xl font-bold">{t("account.guestSettingsTitle")}</h2>
+      <div className="flex items-center gap-3">
+        <span className="icon-medallion h-11 w-11 bg-green-soft text-green ring-1 ring-green/10">
+          <Icon name="user" size={22} />
+        </span>
+        <h2 className="text-xl font-bold">{t("account.guestSettingsTitle")}</h2>
+      </div>
       <p className="mt-1 text-sm text-muted">{t("account.guestSettingsBody")}</p>
       <div className="mt-4">
         <TextField

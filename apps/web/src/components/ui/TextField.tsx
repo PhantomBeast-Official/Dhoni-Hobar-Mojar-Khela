@@ -32,8 +32,8 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         className={cn(
-          "min-h-12 w-full rounded-btn border bg-soft px-4 text-base text-ink placeholder:text-muted focus:border-green",
-          error ? "border-red" : "border-line",
+          "min-h-12 w-full rounded-btn border bg-surface px-4 text-base font-medium text-ink shadow-[inset_0_1px_2px_rgba(16,35,27,0.04)] transition-colors placeholder:font-normal placeholder:text-muted/80 focus:border-green focus:ring-4 focus:ring-green/10",
+          error ? "border-red focus:ring-red/10" : "border-line hover:border-green/40",
           inputClassName,
         )}
         {...rest}

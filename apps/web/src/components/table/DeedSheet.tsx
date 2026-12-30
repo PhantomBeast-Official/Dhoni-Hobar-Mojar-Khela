@@ -54,11 +54,6 @@ export function DeedSheet({ open, onClose, tileId, model }: DeedSheetProps) {
       : null;
   const level = tileId !== null ? (game.buildings[tileId] ?? 0) : 0;
   const mortgaged = tileId !== null ? Boolean(game.mortgaged[tileId]) : false;
-  const groupMark = group
-    ? locale === "bn"
-      ? group.nameBn.slice(0, 2)
-      : group.nameEn.slice(0, 2)
-    : null;
 
   return (
     <Sheet
@@ -88,14 +83,12 @@ export function DeedSheet({ open, onClose, tileId, model }: DeedSheetProps) {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="flex flex-wrap items-center gap-1.5">
-                  {groupMark ? (
+                  {group ? (
                     <span
-                      className="inline-flex h-6 min-w-6 items-center justify-center rounded-md px-1 text-xs font-bold text-white"
-                      style={{ backgroundColor: group?.color }}
+                      className="inline-block h-3 w-3 rounded-full ring-2 ring-white"
+                      style={{ backgroundColor: group.color }}
                       aria-hidden="true"
-                    >
-                      {groupMark}
-                    </span>
+                    />
                   ) : null}
                   <Chip tone="neutral" className="px-2 py-0.5 text-xs">
                     {t(TYPE_KEYS[tile.type] ?? "deed.group")}
