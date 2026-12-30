@@ -19,7 +19,7 @@ export function PlayerStrip({ model }: { model: TableModel }) {
       <h2 id="players-title" className="mb-3 text-base font-bold">
         {t("table.players")}
       </h2>
-      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+      <ul className="grid grid-cols-1 gap-2 min-[440px]:grid-cols-2 lg:grid-cols-1">
         {model.players.map((player) => {
           const state = game.players[player.seat];
           if (!state) return null;

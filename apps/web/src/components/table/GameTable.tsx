@@ -97,7 +97,7 @@ export function GameTable({
   const tileMortgaged = selectedTile !== null ? Boolean(game.mortgaged[selectedTile]) : false;
 
   return (
-    <main className="flex flex-col gap-4 pt-4 sm:pt-6" data-testid="game-table">
+    <main className="flex flex-col gap-4 pb-48 pt-4 sm:pt-6 lg:pb-0" data-testid="game-table">
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           {model.roomCode ? (
@@ -143,8 +143,11 @@ export function GameTable({
         </p>
       ) : null}
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <section aria-label={t("table.boardLabel")} className="mx-auto w-full max-w-[760px]">
+      <div className="table-shell grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <section
+          aria-label={t("table.boardLabel")}
+          className="table-board-cell mx-auto w-full max-w-[760px] lg:col-start-1 lg:row-span-3 lg:row-start-1"
+        >
           <Board
             model={model}
             selectedTile={selectedTile}
@@ -170,19 +173,30 @@ export function GameTable({
           />
         </section>
 
-        <aside className="flex flex-col gap-4">
+        <div className="table-players-cell lg:col-start-2 lg:row-start-1">
           <PlayerStrip model={model} />
-          <ActionDock
-            model={model}
-            onCommand={onCommand}
-            pending={pending}
-            onOpenAssets={onOpenAssets}
-            onOpenAuction={onOpenAuction}
-            onOpenTrade={onOpenTrade}
-            onRematch={onRematch}
-          />
+        </div>
+
+        <div
+          className="table-dock pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 pb-3 sm:px-4 lg:static lg:col-start-2 lg:row-start-2 lg:px-0 lg:pb-0"
+          data-testid="mobile-dock"
+        >
+          <div className="pointer-events-auto mx-auto max-h-[62vh] max-w-3xl overflow-y-auto rounded-card lg:max-h-none lg:max-w-none">
+            <ActionDock
+              model={model}
+              onCommand={onCommand}
+              pending={pending}
+              onOpenAssets={onOpenAssets}
+              onOpenAuction={onOpenAuction}
+              onOpenTrade={onOpenTrade}
+              onRematch={onRematch}
+            />
+          </div>
+        </div>
+
+        <div className="table-feed-cell lg:col-start-2 lg:row-start-3">
           <EventFeed messages={feed} />
-        </aside>
+        </div>
       </div>
 
       <Sheet

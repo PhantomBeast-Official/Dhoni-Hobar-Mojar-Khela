@@ -23,7 +23,7 @@ merged into `development` until the owner completes review.
 | 11 | `feat(web-home-entry-013)` | `feat/web-home-entry-013` | done |
 | 12 | `feat(web-lobby-014)` | `feat/web-lobby-014` | done |
 | 13 | `feat(web-table-desktop-015)` | `feat/web-table-desktop-015` | done |
-| 14 | `feat(web-table-mobile-016)` | `feat/web-table-mobile-016` | pending |
+| 14 | `feat(web-table-mobile-016)` | `feat/web-table-mobile-016` | done |
 | 15 | `feat(web-deed-assets-ledger-017)` | `feat/web-deed-assets-ledger-017` | pending |
 | 16 | `feat(web-auction-trade-sheets-018)` | `feat/web-auction-trade-sheets-018` | pending |
 | 17 | `feat(web-practice-mode-019)` | `feat/web-practice-mode-019` | pending |
@@ -514,3 +514,43 @@ merged into `development` until the owner completes review.
   - `corepack pnpm --filter @dmk/web build` — passed.
 - **Result:** passed. Visual review on localhost happens with the final
   verification commit.
+
+---
+
+## 14 · `feat(web-table-mobile-016)`
+
+- **Original branch:** `feat/web-table-mobile-016`
+- **Roadmap:** 16
+- **Changes:**
+  - One responsive table shell instead of duplicated phone/desktop controls.
+    The action dock is a single DOM node: fixed bottom bar on phones (`fixed
+    inset-x-0 bottom-0 z-30`, pointer-events wrapper, safe-area padding) and a
+    normal sidebar card from `lg` up (`lg:static`, grid column 2 row 2).
+    Main content gets bottom padding on phones (`pb-48 lg:pb-0`) so the feed is
+    not hidden under the dock.
+  - Phone dock wrapper scrolls inside `max-h-[62vh]` so tall states (jail,
+    debt, winner) still leave the board visible and never clip the primary
+    action. All dock buttons keep the 48 px phone target from `Button`.
+  - Portrait grid order: board, players, feed, with the dock overlaid.
+    Players use one column on tiny screens, two columns from 440 px, one column
+    in the desktop sidebar.
+  - Landscape phone media query (`max-width: 1023px` and `orientation:
+    landscape`): two-column shell with the board on the left (max width
+    `min(100%, 70vh)`) and players + feed on the right, dock keeps safe-area
+    padding.
+  - Board gets a stable `board-grid` hook (still `aspect-square w-full`), so it
+    scales with the viewport instead of overflowing.
+- **Files:** `apps/web/src/components/table/GameTable.tsx`,
+  `apps/web/src/components/table/Board.tsx`,
+  `apps/web/src/components/table/PlayerStrip.tsx`,
+  `apps/web/src/components/table/mobile.test.tsx`,
+  `apps/web/src/app/globals.css`.
+- **Checks:**
+  - `corepack pnpm lint` — passed.
+  - `corepack pnpm typecheck` — passed.
+  - `corepack pnpm test` — passed (57 web tests; 4 new responsive tests:
+    single pinned dock, touch target + scroll container, landscape CSS hooks,
+    sidebar breakpoint placement).
+  - `corepack pnpm --filter @dmk/web build` — passed.
+- **Result:** passed. Real phone and landscape rendering is reviewed on
+  localhost with the final verification commit.

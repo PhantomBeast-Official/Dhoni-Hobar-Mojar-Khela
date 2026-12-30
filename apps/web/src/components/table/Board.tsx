@@ -60,7 +60,7 @@ export function Board({
     <div
       role="grid"
       aria-label={t("table.boardLabel")}
-      className="grid aspect-square w-full grid-cols-11 grid-rows-11 gap-[2px] rounded-[24px] border-[6px] border-board-frame bg-board-frame p-[2px] shadow-soft"
+      className="board-grid grid aspect-square w-full grid-cols-11 grid-rows-11 gap-[2px] rounded-[24px] border-[6px] border-board-frame bg-board-frame p-[2px] shadow-soft"
       data-testid="board"
     >
       {TILES.map((tile) => {
