@@ -24,7 +24,7 @@ merged into `development` until the owner completes review.
 | 12 | `feat(web-lobby-014)` | `feat/web-lobby-014` | done |
 | 13 | `feat(web-table-desktop-015)` | `feat/web-table-desktop-015` | done |
 | 14 | `feat(web-table-mobile-016)` | `feat/web-table-mobile-016` | done |
-| 15 | `feat(web-deed-assets-ledger-017)` | `feat/web-deed-assets-ledger-017` | pending |
+| 15 | `feat(web-deed-assets-ledger-017)` | `feat/web-deed-assets-ledger-017` | done |
 | 16 | `feat(web-auction-trade-sheets-018)` | `feat/web-auction-trade-sheets-018` | pending |
 | 17 | `feat(web-practice-mode-019)` | `feat/web-practice-mode-019` | pending |
 | 18 | `feat(web-account-history-020)` | `feat/web-account-history-020` | pending |
@@ -554,3 +554,53 @@ merged into `development` until the owner completes review.
   - `corepack pnpm --filter @dmk/web build` — passed.
 - **Result:** passed. Real phone and landscape rendering is reviewed on
   localhost with the final verification commit.
+
+---
+
+## 15 · `feat(web-deed-assets-ledger-017)`
+
+- **Original branch:** `feat/web-deed-assets-ledger-017`
+- **Roadmap:** 17
+- **Changes:**
+  - Full deed sheet (`DeedSheet`) replaces the preview. Cream deed card with
+    warm border, group band, two-letter group mark, group name and tile type
+    chip, large price, full rent ladder (base, 1–4 houses, hotel), house cost,
+    mortgage value and redeem cost from `@dmk/engine` selectors, current build
+    level, original landmark story (`tileStory` for groups, stations, utilities,
+    tax, chance, fortune, jail, rest, go and go-to-jail), and an owner stamp
+    with the owner token and name or “এখনো কারও না”; mortgaged deeds show a
+    badge. Non-price tiles show type and story only.
+  - Asset manager (`AssetManager`): cash and net worth from
+    `netWorthBreakdown`, empty state, spectator note, and each owned tile with
+    group swatch, build level and mortgage chips. Actions are enabled only
+    when legal by engine rules: build (phase roll/act, full group, no mortgaged
+    street in group, even build, cash and bank supply), sell building (phase or
+    debt, highest level in group), mortgage (phase or debt, no group buildings)
+    and redeem (phase roll/act, cash covers principal + 10%). Each sends
+    `BUILD` / `SELL_BUILDING` / `MORTGAGE` / `REDEEM` with the current version.
+  - Ledger sheet (`LedgerSheet`): newest-first ledger with round chip and kind,
+    friendly localized sentences for every `LedgerKind`, filter “সব” / “শুধু
+    আমার” with pressed state, and an empty state.
+  - Rules sheet (`RulesSheet`): ten original sections (setup, turns and dice,
+    buying and auctions, rent and groups, houses and hotels, mortgage, jail,
+    cards, trades, debt and bankruptcy) in Bangla and English from
+    `rulesContent`.
+  - Jail sheet (`JailSheet`): jailed player list with turns, your-jail panel
+    with bail, jail-card and doubles hints, pay bail and use card buttons
+    enabled only on your roll turn, disabled otherwise, and an empty state.
+  - Table toolbar now opens Assets, Ledger, Rules and Jail sheets; the action
+    dock opens the asset manager for its asset buttons.
+- **Files:** `apps/web/src/components/table/{DeedSheet,AssetManager,LedgerSheet,RulesSheet,JailSheet,GameTable}.tsx`,
+  `apps/web/src/components/table/sheets.test.tsx`,
+  `apps/web/src/lib/table/{tileStory,rulesContent,ledgerMessages}.ts`,
+  `apps/web/src/lib/i18n/messages/{bn,en}.ts`.
+- **Checks:**
+  - `corepack pnpm lint` — passed.
+  - `corepack pnpm typecheck` — passed.
+  - `corepack pnpm test` — passed (68 web tests; 11 new sheet tests: deed
+    details, owner stamp and mortgage badge, rules list and English locale,
+    ledger newest-first + filter + empty, asset manager legal actions +
+    redeem/debt + spectator, jail actions and empty state).
+  - `corepack pnpm --filter @dmk/web build` — passed.
+- **Result:** passed. Localhost visual review is done with the final
+  verification commit.

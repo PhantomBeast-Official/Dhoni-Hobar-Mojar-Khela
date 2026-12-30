@@ -1,23 +1,25 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { GROUPS, TILES } from "@dmk/content";
 import type { GameEvent } from "@dmk/engine";
 import { Chip } from "@/components/ui/Chip";
 import { Emblem } from "@/components/ui/Emblem";
-import { Icon } from "@/components/ui/Icon";
-import { Sheet } from "@/components/ui/Sheet";
+import { Icon, type IconName } from "@/components/ui/Icon";
 import { useAnnounce } from "@/components/ui/Announcer";
 import { buildLocalTableModel, type TableCommand, type TableModel } from "@/lib/table/model";
 import { describeGameEvent } from "@/lib/table/eventMessages";
-import { groupName, priceText, tileName } from "@/lib/table/tileLabel";
-import { useI18n } from "@/lib/i18n";
-import { formatMoney, toBanglaDigits } from "@/lib/format";
+import { useI18n, type MessageKey } from "@/lib/i18n";
+import { formatNumber } from "@/lib/format";
 import { ActionDock } from "./ActionDock";
+import { AssetManager } from "./AssetManager";
 import { Board } from "./Board";
+import { DeedSheet } from "./DeedSheet";
 import { DiceTray } from "./DiceTray";
 import { EventFeed } from "./EventFeed";
+import { JailSheet } from "./JailSheet";
+import { LedgerSheet } from "./LedgerSheet";
 import { PlayerStrip } from "./PlayerStrip";
+import { RulesSheet } from "./RulesSheet";
 
 export interface GameTableProps {
   model: TableModel;
@@ -26,7 +28,6 @@ export interface GameTableProps {
   error?: string | null;
   events?: GameEvent[];
   eventBatchId?: number;
-  onOpenAssets?: () => void;
   onOpenAuction?: () => void;
   onOpenTrade?: () => void;
   onRematch?: () => void;
@@ -41,7 +42,6 @@ export function GameTable({
   error = null,
   events,
   eventBatchId,
-  onOpenAssets,
   onOpenAuction,
   onOpenTrade,
   onRematch,
@@ -52,11 +52,20 @@ export function GameTable({
   const announce = useAnnounce();
   const game = model.game;
   const [selectedTile, setSelectedTile] = useState<number | null>(null);
+  const [assetsOpen, setAssetsOpen] = useState(false);
+  const [ledgerOpen, setLedgerOpen] = useState(false);
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const [jailOpen, setJailOpen] = useState(false);
   const [feed, setFeed] = useState<string[]>([]);
   const [lastMovedTile, setLastMovedTile] = useState<number | null>(null);
   const lastBatch = useRef<number>(-1);
 
-  const closeTile = useCallback(() => setSelectedTile(null), []);
+  const closeDeed = useCallback(() => setSelectedTile(null), []);
+  const closeAssets = useCallback(() => setAssetsOpen(false), []);
+  const closeLedger = useCallback(() => setLedgerOpen(false), []);
+  const closeRules = useCallback(() => setRulesOpen(false), []);
+  const closeJail = useCallback(() => setJailOpen(false), []);
+  const openAssets = useCallback(() => setAssetsOpen(true), []);
 
   const names = useMemo(() => {
     const map = new Map(model.players.map((player) => [player.seat, player.name]));
@@ -79,22 +88,22 @@ export function GameTable({
   const roundText =
     game.roundLimit !== null
       ? t("table.round", {
-          current: locale === "bn" ? toBanglaDigits(String(game.round)) : String(game.round),
-          total:
-            locale === "bn" ? toBanglaDigits(String(game.roundLimit)) : String(game.roundLimit),
+          current: formatNumber(game.round, locale),
+          total: formatNumber(game.roundLimit, locale),
         })
-      : t("table.roundUnlimited", {
-          current: locale === "bn" ? toBanglaDigits(String(game.round)) : String(game.round),
-        });
+      : t("table.roundUnlimited", { current: formatNumber(game.round, locale) });
 
-  const tile = selectedTile !== null ? TILES[selectedTile] : null;
-  const ownerSeat = selectedTile !== null ? game.owners[selectedTile] : null;
-  const ownerName =
-    ownerSeat !== null && ownerSeat !== undefined
-      ? (model.players.find((p) => p.seat === ownerSeat)?.name ?? null)
-      : null;
-  const tileBuildings = selectedTile !== null ? (game.buildings[selectedTile] ?? 0) : 0;
-  const tileMortgaged = selectedTile !== null ? Boolean(game.mortgaged[selectedTile]) : false;
+  const headerButton = (key: MessageKey, icon: IconName, onClick: () => void) => (
+    <button
+      key={key}
+      type="button"
+      onClick={onClick}
+      className="inline-flex min-h-11 items-center gap-1.5 rounded-btn border border-line bg-surface px-3 text-sm font-semibold text-ink shadow-soft hover:bg-soft"
+    >
+      <Icon name={icon} size={16} className="text-green" />
+      {t(key)}
+    </button>
+  );
 
   return (
     <main className="flex flex-col gap-4 pb-48 pt-4 sm:pt-6 lg:pb-0" data-testid="game-table">
@@ -123,15 +132,21 @@ export function GameTable({
           ) : null}
           {headerExtra}
         </div>
-        {onLeave ? (
-          <button
-            type="button"
-            onClick={onLeave}
-            className="inline-flex min-h-11 items-center rounded-btn px-3 text-sm font-semibold text-muted hover:bg-soft hover:text-ink"
-          >
-            {t("table.leave")}
-          </button>
-        ) : null}
+        <div className="flex flex-wrap items-center gap-2" data-testid="table-tools">
+          {headerButton("assets.button", "house", openAssets)}
+          {headerButton("ledger.button", "deed", () => setLedgerOpen(true))}
+          {headerButton("rules.button", "leaf", () => setRulesOpen(true))}
+          {headerButton("jail.button", "key", () => setJailOpen(true))}
+          {onLeave ? (
+            <button
+              type="button"
+              onClick={onLeave}
+              className="inline-flex min-h-11 items-center rounded-btn px-3 text-sm font-semibold text-muted hover:bg-soft hover:text-ink"
+            >
+              {t("table.leave")}
+            </button>
+          ) : null}
+        </div>
       </header>
 
       {error ? (
@@ -186,7 +201,7 @@ export function GameTable({
               model={model}
               onCommand={onCommand}
               pending={pending}
-              onOpenAssets={onOpenAssets}
+              onOpenAssets={openAssets}
               onOpenAuction={onOpenAuction}
               onOpenTrade={onOpenTrade}
               onRematch={onRematch}
@@ -199,84 +214,28 @@ export function GameTable({
         </div>
       </div>
 
-      <Sheet
-        open={selectedTile !== null && tile !== null}
-        onClose={closeTile}
-        title={t("table.deedTitle")}
-        closeLabel={t("common.close")}
-        footer={
-          <button
-            type="button"
-            onClick={closeTile}
-            className="inline-flex min-h-12 items-center rounded-btn bg-surface px-5 font-semibold text-ink ring-1 ring-line hover:bg-soft"
-          >
-            {t("common.close")}
-          </button>
-        }
-      >
-        {tile && selectedTile !== null ? (
-          <div className="flex flex-col gap-2">
-            <p className="text-lg font-bold text-ink">{tileName(tile, locale)}</p>
-            <dl className="grid grid-cols-2 gap-2 text-sm">
-              {tile.group ? (
-                <>
-                  <dt className="text-muted">{locale === "bn" ? "দল" : "Group"}</dt>
-                  <dd className="font-semibold">
-                    {groupName(tile, locale)} ({GROUPS[tile.group].nameEn})
-                  </dd>
-                </>
-              ) : null}
-              {tile.price !== undefined ? (
-                <>
-                  <dt className="text-muted">{t("table.price")}</dt>
-                  <dd className="money">{formatMoney(tile.price, locale)}</dd>
-                </>
-              ) : null}
-              {tile.tax !== undefined ? (
-                <>
-                  <dt className="text-muted">{locale === "bn" ? "কর" : "Tax"}</dt>
-                  <dd className="money">{formatMoney(tile.tax, locale)}</dd>
-                </>
-              ) : null}
-              {tile.price !== undefined ? (
-                <>
-                  <dt className="text-muted">{t("table.owner")}</dt>
-                  <dd className="font-semibold">{ownerName ?? t("table.noOwner")}</dd>
-                </>
-              ) : null}
-              {tile.rent ? (
-                <>
-                  <dt className="text-muted">{t("table.rent")}</dt>
-                  <dd className="font-semibold">
-                    {tile.rent.map((rent) => formatMoney(rent, locale)).join(" · ")}
-                  </dd>
-                </>
-              ) : null}
-              {tileBuildings > 0 ? (
-                <>
-                  <dt className="text-muted">{t("table.houses")}</dt>
-                  <dd className="font-semibold">
-                    {tileBuildings >= 5
-                      ? t("table.hotel")
-                      : locale === "bn"
-                        ? `${toBanglaDigits(String(tileBuildings))}টি বাড়ি`
-                        : `${tileBuildings}`}
-                  </dd>
-                </>
-              ) : null}
-              {tileMortgaged ? (
-                <>
-                  <dt className="text-muted">{t("table.mortgage")}</dt>
-                  <dd className="font-semibold text-red">{t("table.mortgage")}</dd>
-                </>
-              ) : null}
-            </dl>
-            {tile.price !== undefined ? (
-              <p className="text-xs text-muted">{priceText(tile.price, locale)}</p>
-            ) : null}
-          </div>
-        ) : null}
-      </Sheet>
+      <DeedSheet
+        open={selectedTile !== null}
+        onClose={closeDeed}
+        tileId={selectedTile}
+        model={model}
+      />
+      <AssetManager
+        open={assetsOpen}
+        onClose={closeAssets}
+        model={model}
+        onCommand={onCommand}
+        pending={pending}
+      />
+      <LedgerSheet open={ledgerOpen} onClose={closeLedger} model={model} />
+      <RulesSheet open={rulesOpen} onClose={closeRules} />
+      <JailSheet
+        open={jailOpen}
+        onClose={closeJail}
+        model={model}
+        onCommand={onCommand}
+        pending={pending}
+      />
     </main>
   );
 }
