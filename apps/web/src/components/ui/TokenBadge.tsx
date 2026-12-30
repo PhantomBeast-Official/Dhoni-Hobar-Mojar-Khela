@@ -82,7 +82,7 @@ export function getToken(id: TokenId): TokenInfo {
 export interface TokenBadgeProps {
   tokenId: TokenId;
   locale?: Locale;
-  size?: "sm" | "md";
+  size?: "xs" | "sm" | "md";
   showLabel?: boolean;
   active?: boolean;
   className?: string;
@@ -99,7 +99,12 @@ export function TokenBadge({
 }: TokenBadgeProps) {
   const token = getToken(tokenId);
   const name = locale === "bn" ? token.bn : token.en;
-  const box = size === "sm" ? "h-6 w-6 text-[10px]" : "h-8 w-8 text-xs";
+  const box =
+    size === "xs"
+      ? "h-4 w-4 text-[8px]"
+      : size === "sm"
+        ? "h-6 w-6 text-[10px]"
+        : "h-8 w-8 text-xs";
   return (
     <span
       role="img"

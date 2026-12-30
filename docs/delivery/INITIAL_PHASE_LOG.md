@@ -22,7 +22,7 @@ merged into `development` until the owner completes review.
 | 10 | `feat(web-design-system-012)` | `feat/web-design-system-012` | done |
 | 11 | `feat(web-home-entry-013)` | `feat/web-home-entry-013` | done |
 | 12 | `feat(web-lobby-014)` | `feat/web-lobby-014` | done |
-| 13 | `feat(web-table-desktop-015)` | `feat/web-table-desktop-015` | pending |
+| 13 | `feat(web-table-desktop-015)` | `feat/web-table-desktop-015` | done |
 | 14 | `feat(web-table-mobile-016)` | `feat/web-table-mobile-016` | pending |
 | 15 | `feat(web-deed-assets-ledger-017)` | `feat/web-deed-assets-ledger-017` | pending |
 | 16 | `feat(web-auction-trade-sheets-018)` | `feat/web-auction-trade-sheets-018` | pending |
@@ -457,3 +457,60 @@ merged into `development` until the owner completes review.
   - `corepack pnpm --filter @dmk/web build` — passed.
 - **Result:** passed. Lobby is wired to the Socket.IO server in the room
   integration commit.
+
+---
+
+## 13 · `feat(web-table-desktop-015)`
+
+- **Original branch:** `feat/web-table-desktop-015`
+- **Roadmap:** 15
+- **Changes:**
+  - Table view model (`lib/table/model.ts`): `TableModel` with `ClientGameState`,
+    player list (engine seat, name, token, bot/host/connected flags), your
+    engine seat, role, room code, pause/deadline/dice-commitment data.
+    `buildLocalTableModel` for practice and `buildOnlineTableModel` for room
+    state (maps server `engineToRoom` seats). `TableCommand` is the engine
+    command without the seat field.
+  - 11×11 DOM board (`Board`, `BoardTile`, geometry helpers): 40 ARIA gridcell
+    buttons around a deep-green rim with a cream centre panel. Tiles show group
+    band and two-letter group mark, icon, short name, price, owner token
+    marker, house pips or hotel diamond, diagonal “বন্ধক” stamp, player tokens
+    on their tiles, and the ARIA label
+    “নাম, দল, দাম …, মালিক …, ১টি বাড়ি”. Roving tabindex: arrow keys move to
+    the geometric neighbour, Home/End jump around the ring, Enter/Space opens
+    the deed preview sheet. Center panel holds the Emblem, round, turn and dice
+    tray.
+  - Dice tray: cream dice with red pips plus numeral on a soft tray, total,
+    doubles chip, 420 ms roll animation (off under reduced motion), and fair
+    dice commitment chip showing the first 8 hash characters with the full
+    hash in the tooltip. Empty state before the first roll.
+  - Action dock: at most four buttons, driven by phase and turn. Roll (plus pay
+    bail with `LIMITS.jailBail` and jail card when in jail), buy/decline with
+    price, end turn, debt (assets + declare bankruptcy), auction/trade entry
+    buttons when handlers are supplied, winner text plus rematch, paused and
+    spectator states. Pending disables actions.
+  - Player strip with token, name, you/host/bot chips, bankrupt/jail/card
+    indicators and formatted cash; visible event feed with newest first.
+  - Event playback: new event batches become friendly Bangla/English sentences
+    (all engine event types covered), are pushed to the feed once per batch,
+    announced through the polite live region, and highlight the last moved
+    tile. Tile click opens a deed preview sheet (full deed arrives in the next
+    sheets commit).
+  - Header chips for room code, round, turn and paused; optional leave action
+    and error banner.
+- **Files:** `apps/web/src/lib/table/{geometry,model,tileLabel,eventMessages}.ts`,
+  `apps/web/src/components/table/{Board,BoardTile,DiceTray,PlayerStrip,EventFeed,ActionDock,GameTable}.tsx`,
+  `apps/web/src/components/table/table.test.tsx`,
+  `apps/web/src/components/ui/TokenBadge.tsx`,
+  `apps/web/src/app/globals.css`,
+  `apps/web/src/lib/i18n/messages/{bn,en}.ts`.
+- **Checks:**
+  - `corepack pnpm lint` — passed.
+  - `corepack pnpm typecheck` — passed.
+  - `corepack pnpm test` — passed (53 web tests; 12 new table tests: geometry,
+    arrow neighbours, ARIA labels, event sentences, 40 gridcells, keyboard focus
+    and deed sheet, roll/buy/jail commands, waiting state, event playback,
+    winner + rematch, dice tray and commitment).
+  - `corepack pnpm --filter @dmk/web build` — passed.
+- **Result:** passed. Visual review on localhost happens with the final
+  verification commit.
