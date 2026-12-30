@@ -95,10 +95,19 @@ export function ActionDock({
       );
   } else if (game.phase === "trade_wait") {
     const waitingSeat = game.trade?.waitingSeat ?? null;
-    if (waitingSeat !== null && waitingSeat === model.youSeat && onOpenTrade) {
+    const isParticipant =
+      model.youSeat !== null &&
+      (model.youSeat === waitingSeat || model.youSeat === game.trade?.proposer);
+    if (onOpenTrade && isParticipant) {
       body = (
         <div className="flex flex-col gap-2">
-          <p className="text-sm font-semibold text-ink">{t("table.phase.tradeWait")}</p>
+          <p className="text-sm font-semibold text-ink">
+            {waitingSeat === model.youSeat
+              ? t("table.phase.tradeWait")
+              : t("table.waitingOthers", {
+                  name: waitingSeat !== null ? playerName(model, waitingSeat) : "",
+                })}
+          </p>
           <Button variant="primary" disabled={disabled} onClick={onOpenTrade}>
             <Icon name="handshake" size={18} />
             {t("table.openTrade")}
@@ -153,6 +162,12 @@ export function ActionDock({
                 ) : null}
               </>
             ) : null}
+            {onOpenTrade && !myState.bankrupt ? (
+              <Button variant="secondary" disabled={disabled} onClick={onOpenTrade}>
+                <Icon name="handshake" size={18} />
+                {t("trade.tradeButton")}
+              </Button>
+            ) : null}
           </div>
         );
         break;
@@ -195,6 +210,12 @@ export function ActionDock({
                 {t("table.openAssets")}
               </Button>
             ) : null}
+            {onOpenTrade && !myState.bankrupt ? (
+              <Button variant="secondary" disabled={disabled} onClick={onOpenTrade}>
+                <Icon name="handshake" size={18} />
+                {t("trade.tradeButton")}
+              </Button>
+            ) : null}
           </div>
         );
         break;
@@ -205,6 +226,12 @@ export function ActionDock({
               <Button variant="secondary" disabled={disabled} onClick={onOpenAssets}>
                 <Icon name="house" size={18} />
                 {t("table.openAssets")}
+              </Button>
+            ) : null}
+            {onOpenTrade && !myState.bankrupt ? (
+              <Button variant="secondary" disabled={disabled} onClick={onOpenTrade}>
+                <Icon name="handshake" size={18} />
+                {t("trade.tradeButton")}
               </Button>
             ) : null}
             <Button

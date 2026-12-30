@@ -12,6 +12,7 @@ import { useI18n, type MessageKey } from "@/lib/i18n";
 import { formatNumber } from "@/lib/format";
 import { ActionDock } from "./ActionDock";
 import { AssetManager } from "./AssetManager";
+import { AuctionSheet } from "./AuctionSheet";
 import { Board } from "./Board";
 import { DeedSheet } from "./DeedSheet";
 import { DiceTray } from "./DiceTray";
@@ -20,6 +21,7 @@ import { JailSheet } from "./JailSheet";
 import { LedgerSheet } from "./LedgerSheet";
 import { PlayerStrip } from "./PlayerStrip";
 import { RulesSheet } from "./RulesSheet";
+import { TradeSheet } from "./TradeSheet";
 
 export interface GameTableProps {
   model: TableModel;
@@ -28,8 +30,6 @@ export interface GameTableProps {
   error?: string | null;
   events?: GameEvent[];
   eventBatchId?: number;
-  onOpenAuction?: () => void;
-  onOpenTrade?: () => void;
   onRematch?: () => void;
   onLeave?: () => void;
   headerExtra?: ReactNode;
@@ -42,8 +42,6 @@ export function GameTable({
   error = null,
   events,
   eventBatchId,
-  onOpenAuction,
-  onOpenTrade,
   onRematch,
   onLeave,
   headerExtra,
@@ -56,6 +54,8 @@ export function GameTable({
   const [ledgerOpen, setLedgerOpen] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [jailOpen, setJailOpen] = useState(false);
+  const [auctionOpen, setAuctionOpen] = useState(false);
+  const [tradeOpen, setTradeOpen] = useState(false);
   const [feed, setFeed] = useState<string[]>([]);
   const [lastMovedTile, setLastMovedTile] = useState<number | null>(null);
   const lastBatch = useRef<number>(-1);
@@ -65,7 +65,11 @@ export function GameTable({
   const closeLedger = useCallback(() => setLedgerOpen(false), []);
   const closeRules = useCallback(() => setRulesOpen(false), []);
   const closeJail = useCallback(() => setJailOpen(false), []);
+  const closeAuction = useCallback(() => setAuctionOpen(false), []);
+  const closeTrade = useCallback(() => setTradeOpen(false), []);
   const openAssets = useCallback(() => setAssetsOpen(true), []);
+  const openAuction = useCallback(() => setAuctionOpen(true), []);
+  const openTrade = useCallback(() => setTradeOpen(true), []);
 
   const names = useMemo(() => {
     const map = new Map(model.players.map((player) => [player.seat, player.name]));
@@ -202,8 +206,8 @@ export function GameTable({
               onCommand={onCommand}
               pending={pending}
               onOpenAssets={openAssets}
-              onOpenAuction={onOpenAuction}
-              onOpenTrade={onOpenTrade}
+              onOpenAuction={openAuction}
+              onOpenTrade={openTrade}
               onRematch={onRematch}
             />
           </div>
@@ -232,6 +236,20 @@ export function GameTable({
       <JailSheet
         open={jailOpen}
         onClose={closeJail}
+        model={model}
+        onCommand={onCommand}
+        pending={pending}
+      />
+      <AuctionSheet
+        open={auctionOpen}
+        onClose={closeAuction}
+        model={model}
+        onCommand={onCommand}
+        pending={pending}
+      />
+      <TradeSheet
+        open={tradeOpen}
+        onClose={closeTrade}
         model={model}
         onCommand={onCommand}
         pending={pending}

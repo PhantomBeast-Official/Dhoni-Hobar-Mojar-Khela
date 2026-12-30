@@ -25,7 +25,7 @@ merged into `development` until the owner completes review.
 | 13 | `feat(web-table-desktop-015)` | `feat/web-table-desktop-015` | done |
 | 14 | `feat(web-table-mobile-016)` | `feat/web-table-mobile-016` | done |
 | 15 | `feat(web-deed-assets-ledger-017)` | `feat/web-deed-assets-ledger-017` | done |
-| 16 | `feat(web-auction-trade-sheets-018)` | `feat/web-auction-trade-sheets-018` | pending |
+| 16 | `feat(web-auction-trade-sheets-018)` | `feat/web-auction-trade-sheets-018` | done |
 | 17 | `feat(web-practice-mode-019)` | `feat/web-practice-mode-019` | pending |
 | 18 | `feat(web-account-history-020)` | `feat/web-account-history-020` | pending |
 | 19 | `feat(web-room-integration-021)` | `feat/web-room-integration-021` | pending |
@@ -601,6 +601,51 @@ merged into `development` until the owner completes review.
     details, owner stamp and mortgage badge, rules list and English locale,
     ledger newest-first + filter + empty, asset manager legal actions +
     redeem/debt + spectator, jail actions and empty state).
+  - `corepack pnpm --filter @dmk/web build` — passed.
+- **Result:** passed. Localhost visual review is done with the final
+  verification commit.
+
+---
+
+## 16 · `feat(web-auction-trade-sheets-018)`
+
+- **Original branch:** `feat/web-auction-trade-sheets-018`
+- **Roadmap:** 18
+- **Changes:**
+  - Auction sheet (`AuctionSheet`) opens from the action dock during an
+    auction. Shows the land name, opening bid, current high bid and leader,
+    bidder list with leading / in / passed chips, and a countdown from the
+    server deadline. Bidding uses the engine minimum (`opening`, then
+    `highBid + LIMITS.minBidIncrement`), quick-add buttons (+10/+50/+100),
+    whole-number, minimum and cash checks with friendly errors, and sends
+    `BID` or `PASS_BID`. The leading bidder sees a wait message; passed
+    players, non-bidders and spectators see their state. Forms use `noValidate`
+    so the friendly messages always run.
+  - Trade sheet (`TradeSheet`) opens from the action dock. With no open trade
+    and on your own turn (roll/act/debt) it builds an offer: recipient picker
+    among active players, tradable land checkboxes for both sides (land in a
+    group with buildings is hidden from offers), cash fields capped by each
+    side's cash, validation (nothing to trade, bad cash) and `PROPOSE_TRADE`.
+  - Open trade view: proposer → recipient summary with land names and cash,
+    countdown, and role-based controls. The waiting player can `ACCEPT_TRADE`,
+    `REJECT_TRADE`, or open a prefilled counter form (swapped sides, legal land
+    only) that sends `COUNTER_TRADE`; not allowed after one counter. The
+    proposer sees a waiting note and `CANCEL_TRADE`; other players see a
+    not-yours note.
+  - Action dock shows a Trade button on your turn (roll, act, debt) and an
+    Open-trade button for both trade participants during `trade_wait`.
+  - Added Bangla and English auction and trade strings.
+- **Files:** `apps/web/src/components/table/{AuctionSheet,TradeSheet,ActionDock,GameTable}.tsx`,
+  `apps/web/src/components/table/auctionTrade.test.tsx`,
+  `apps/web/src/lib/table/deadline.ts`,
+  `apps/web/src/lib/i18n/messages/{bn,en}.ts`.
+- **Checks:**
+  - `corepack pnpm lint` — passed.
+  - `corepack pnpm typecheck` — passed.
+  - `corepack pnpm test` — passed (77 web tests; 9 new auction/trade tests:
+    auction info + countdown, low bid + quick add + bid + pass, cash ceiling,
+    leader/passed states, trade compose + validations, incoming accept/reject,
+    prefilled counter, counter-once + proposer cancel).
   - `corepack pnpm --filter @dmk/web build` — passed.
 - **Result:** passed. Localhost visual review is done with the final
   verification commit.
